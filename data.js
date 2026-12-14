@@ -6,7 +6,7 @@
 window.KURO_CONFIG = {
 
   business: {
-    name: "KURO Service",
+    name: "KURO0 Service",
     tagline: "Your car fixed right — booked online, 24/7.",
     phone: "+1 555 010 2030",
     phoneRaw: "+15550102030",
