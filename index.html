@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d10">
+<meta name="description" content="KURO Service — trusted local mechanics. Book online 24/7, instant quotes, exact job times, transparent prices.">
+<title>KURO Service — Auto Repair & 24/7 Online Booking</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<div class="announce" id="announce"></div>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="#top" class="brand">
+      <span class="brand-mark">KS</span>
+      <span>KURO<small>SERVICE</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#services">Services &amp; Times</a>
+      <a href="#why">Why KURO</a>
+      <a href="#booking">Book Online</a>
+      <a href="#portal">Portal</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="#portal" class="btn btn-ghost btn-sm" id="navPortalBtn">Sign In</a>
+      <a href="#booking" class="btn btn-primary btn-sm">Book Now</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="pill" id="heroStatus"><i class="dot"></i><span id="heroStatusText">Open now</span></span>
+      <h1 id="heroTitle"></h1>
+      <p id="heroLead"></p>
+      <div class="hero-actions">
+        <a href="#booking" class="btn btn-primary">Get a free quote →</a>
+        <a href="#services" class="btn btn-ghost">Services &amp; times</a>
+      </div>
+      <div class="trust-row" id="trustRow"></div>
+    </div>
+    <aside class="hero-panel">
+      <div class="panel-top">
+        <h4>Next available slots</h4>
+        <span class="tag" id="slotsLeft">…</span>
+      </div>
+      <div class="slot-list" id="slotList"></div>
+      <a href="#booking" class="btn btn-ghost btn-sm btn-block">Book another time</a>
+    </aside>
+  </div>
+  <div class="wrap">
+    <div class="stats" id="statsRow"></div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <span class="eyebrow">Services &amp; times</span>
+      <h2>Prices you can see. Times you can plan around.</h2>
+      <p>Every job shows how long we need the car — most are same‑day. Tap one to pre‑fill your booking.</p>
+    </div>
+    <div class="svc-grid" id="svcGrid" data-reveal></div>
+    <div class="time-guide" id="timeGuide" data-reveal></div>
+    <div class="urgent" data-reveal>
+      <span class="u-ico">⚡</span>
+      <div>
+        <h3>Broken down or unsafe to drive?</h3>
+        <p>Call us — same‑day priority. Free pickup within 5 miles for non‑drivable vehicles.</p>
+      </div>
+      <a href="tel:+15550102030" class="btn btn-primary btn-sm" id="urgentCall">Call now</a>
+    </div>
+  </div>
+</section>
+
+<section id="why" style="background:var(--bg2);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head center" data-reveal>
+      <span class="eyebrow">Why KURO Service</span>
+      <h2>Everything a modern workshop should be doing online.</h2>
+    </div>
+    <div class="why-grid" id="whyGrid" data-reveal></div>
+    <div class="chip-row" id="chipRow" data-reveal></div>
+  </div>
+</section>
+
+<section id="booking">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <span class="eyebrow">Book Online</span>
+      <h2>Request a quote or book a slot — anytime.</h2>
+      <p>Pick a service and watch the live estimate update. We confirm within one working hour.</p>
+    </div>
+    <div class="booking-grid" data-reveal>
+      <form class="card" id="bookingForm" novalidate>
+        <div class="alert ok" id="bookingOk"></div>
+        <div class="form-grid">
+          <div class="field"><label for="bName">Full name</label><input id="bName" type="text" placeholder="Alex Morgan" required></div>
+          <div class="field"><label for="bPhone">Phone</label><input id="bPhone" type="tel" placeholder="+1 555 010 2030" required></div>
+          <div class="field"><label for="bEmail">Email</label><input id="bEmail" type="email" placeholder="you@email.com" required></div>
+          <div class="field"><label for="bVehicle">Vehicle</label><input id="bVehicle" type="text" placeholder="Toyota Corolla 2018"></div>
+          <div class="field"><label for="bService">Service needed</label><select id="bService"></select></div>
+          <div class="field"><label for="bDate">Preferred date</label><input id="bDate" type="date"></div>
+          <div class="field"><label for="bTime">Drop‑off time</label><select id="bTime"><option value="">Any time</option></select></div>
+          <div class="field"><label for="bUrgent">Urgency</label>
+            <select id="bUrgent"><option value="no">Normal booking</option><option value="yes">Same‑day needed</option></select>
+          </div>
+          <div class="field full"><label for="bNotes">Describe the problem (optional)</label><textarea id="bNotes" placeholder="Noises, warning lights, when it started…"></textarea></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:12px">Send booking request</button>
+        <p class="form-note">By submitting you agree to be contacted about this request. We never share your details.</p>
+      </form>
+      <aside class="card est-card" id="estCard">
+        <span class="eyebrow">Live estimate</span>
+        <h3 id="estName">—</h3>
+        <div class="est-row">
+          <div class="est-box"><small>Time in shop</small><b id="estTime">—</b></div>
+          <div class="est-box"><small>Price</small><b id="estPrice">—</b></div>
+        </div>
+        <div class="est-bar"><i id="estBar"></i></div>
+        <p id="estNote">—</p>
+        <p class="form-note">Final price confirmed before any work starts. No surprise bills.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section id="portal" class="portal">
+  <div class="wrap">
+    <div class="sec-head center" data-reveal>
+      <span class="eyebrow">Customer Portal</span>
+      <h2>Sign in or create your KURO account</h2>
+      <p>We ask for a few details at sign‑up so we can sort you into the right customer type — you only see the prices, slots and perks that apply to you.</p>
+    </div>
+
+    <div class="card account-card" id="accountCard">
+      <div class="acc-top">
+        <div class="acc-avatar" id="accAvatar">KS</div>
+        <div><h3 id="accName">—</h3><p id="accEmail">—</p></div>
+      </div>
+      <div class="acc-meta">
+        <div><small>Customer ID</small><b id="accId">—</b></div>
+        <div><small>Customer Type</small><b id="accType">—</b></div>
+        <div><small>Vehicle</small><b id="accVehicle">—</b></div>
+        <div><small>Member since</small><b id="accSince">—</b></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">Sign out</button>
+    </div>
+
+    <div class="portal-grid" id="portalGrid">
+      <div class="card auth-card" data-reveal>
+        <h3>Sign In</h3>
+        <p class="sub">Access your bookings and service history.</p>
+        <div class="alert err" id="loginErr"></div>
+        <form id="loginForm" novalidate>
+          <div class="field"><label for="lEmail">Email</label><input id="lEmail" type="email" placeholder="you@email.com" required></div>
+          <div class="field" style="margin-top:10px"><label for="lPass">Password</label><input id="lPass" type="password" placeholder="••••••••" required></div>
+          <button class="btn btn-primary btn-block" type="submit" style="margin-top:12px">Sign In</button>
+        </form>
+        <div class="hint" id="demoHint"></div>
+      </div>
+
+      <div class="card auth-card" data-reveal>
+        <h3>Create Your Account</h3>
+        <p class="sub">Takes 30 seconds. We use these details to classify your customer type.</p>
+        <div class="alert err" id="regErr"></div>
+        <div class="alert ok" id="regOk"></div>
+        <form id="registerForm" novalidate>
+          <div class="form-grid">
+            <div class="field"><label for="rName">Full name</label><input id="rName" type="text" placeholder="Alex Morgan" required></div>
+            <div class="field"><label for="rPhone">Phone</label><input id="rPhone" type="tel" placeholder="+1 555 010 2030" required></div>
+            <div class="field full"><label for="rEmail">Email</label><input id="rEmail" type="email" placeholder="you@email.com" required></div>
+          </div>
+          <fieldset class="ctype">
+            <legend>Customer type — how should we classify you?</legend>
+            <div class="ctype-opts" id="ctypeOpts"></div>
+          </fieldset>
+          <div class="form-grid">
+            <div class="field"><label for="rVehicle">Vehicle (optional)</label><input id="rVehicle" type="text" placeholder="Toyota Corolla 2018"></div>
+            <div class="field"><label for="rPass">Password</label><input id="rPass" type="password" placeholder="Min. 6 characters" required></div>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" style="margin-top:12px">Create account</button>
+          <p class="form-note">Your details are stored securely and used only for servicing and account access.</p>
+        </form>
+      </div>
+    </div>
+
+    <div class="card table-card" data-reveal>
+      <div class="table-head">
+        <h3>Customer types &amp; what each one gets</h3>
+        <p>Every account is tagged with one of these types so pricing, booking priority and perks stay correct.</p>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Customer Type</th><th>Who it's for</th><th>What you get</th><th>Priority</th></tr></thead>
+          <tbody id="ctypeTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="reviews" style="background:var(--bg2);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head center" data-reveal>
+      <span class="eyebrow">Customer Trust</span>
+      <h2>What drivers say about KURO</h2>
+      <p>Real reviews — visible to everyone, before they ever call us.</p>
+    </div>
+  </div>
+  <div class="marquee" data-reveal><div class="marquee-track" id="marqueeTrack"></div></div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <span class="eyebrow">Quick Answers</span>
+      <h2>The questions we used to get on the phone all day</h2>
+      <p>Now they're answered right here — so our mechanics can stay under the bonnet.</p>
+    </div>
+    <div class="faq-grid" id="faqGrid" data-reveal></div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="cta-band" data-reveal>
+      <span class="eyebrow">Ready When You Are</span>
+      <h2>Book your slot in under 60 seconds.</h2>
+      <p>No phone calls, no waiting on hold. Get a quote now and we'll confirm within one working hour.</p>
+      <div class="hero-actions">
+        <a href="#booking" class="btn btn-primary">Book Online →</a>
+        <a href="tel:+15550102030" class="btn btn-ghost" id="ctaCall">Call</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a href="#top" class="brand" style="margin-bottom:10px">
+          <span class="brand-mark">KS</span>
+          <span>KURO<small>SERVICE</small></span>
+        </a>
+        <p style="font-size:.8rem;max-width:260px">A modern workshop for drivers who value clear prices, honest work, accurate time estimates and booking that fits around their day.</p>
+      </div>
+      <div><h5>Services</h5><ul><li><a href="#services">Oil &amp; filter change</a></li><li><a href="#services">Brakes &amp; suspension</a></li><li><a href="#services">Engine diagnostics</a></li><li><a href="#services">Fleet servicing</a></li></ul></div>
+      <div><h5>Company</h5><ul><li><a href="#why">Why KURO</a></li><li><a href="#reviews">Reviews</a></li><li><a href="#faq">FAQ</a></li><li><a href="#portal">Customer Portal</a></li></ul></div>
+      <div><h5>Contact</h5><ul id="footContact"></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year"></span> KURO Service. All rights reserved.</span>
+      <span id="footHours"></span>
+    </div>
+  </div>
+</footer>
+
+<div class="sticky-cta">
+  <a href="tel:+15550102030" class="btn btn-ghost btn-sm" id="stickyCall">📞 Call</a>
+  <a href="#booking" class="btn btn-primary btn-sm">Book Online →</a>
+</div>
+
+<button class="to-top" id="toTop" aria-label="Back to top">
+  <svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+</button>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
