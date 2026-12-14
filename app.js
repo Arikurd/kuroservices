@@ -48,4 +48,363 @@
   const ICONS = {
     search:   '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>',
     star:     '<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
-    calendar: '<svg
+    calendar: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>',
+    clock:    '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+  };
+  $("#whyGrid").innerHTML = CFG.features.map(f =>
+    '<article class="card feature"><div class="f-icon">' + (ICONS[f.icon] || ICONS.star) + "</div>" +
+    '<span class="f-num">' + esc(f.num) + "</span><h3>" + esc(f.title) + "</h3><p>" + esc(f.desc) + "</p></article>"
+  ).join("");
+
+  $("#chipRow").innerHTML = CFG.chips.map(c => '<span class="chip">' + esc(c) + "</span>").join("");
+
+  $("#ctypeOpts").innerHTML = CFG.customerTypes.map((t, i) =>
+    '<label class="ctype-opt"><input type="radio" name="ctype" value="' + esc(t.value) + '"' + (i === 0 ? " checked" : "") + ">" +
+    "<span>" + esc(t.value) + "<small>" + esc(t.short) + "</small></span></label>"
+  ).join("");
+
+  $("#ctypeTableBody").innerHTML = CFG.customerTypes.map(t =>
+    "<tr><td>" + esc(t.value) + "</td><td>" + esc(t.short) + "</td><td>" + esc(t.benefits) + "</td>" +
+    '<td><span class="badge ' + esc(t.level) + '">' + esc(t.priority) + "</span></td></tr>"
+  ).join("");
+
+  $("#faqGrid").innerHTML = CFG.faq.map(f =>
+    '<details class="faq-item"' + (f.open ? " open" : "") + '><summary>' + esc(f.q) + "</summary>" +
+    '<div class="faq-body">' + esc(f.a) + "</div></details>"
+  ).join("");
+
+  $("#footContact").innerHTML =
+    "<li>" + esc(biz.address) + "</li><li>" + esc(biz.city) + "</li>" +
+    '<li><a href="tel:' + esc(biz.phoneRaw) + '">' + esc(biz.phone) + "</a></li>" +
+    '<li><a href="mailto:' + esc(biz.email) + '">' + esc(biz.email) + "</a></li>";
+
+  ["#urgentCall", "#ctaCall", "#stickyCall"].forEach(sel => {
+    const el = $(sel); if (el) el.setAttribute("href", "tel:" + biz.phoneRaw);
+  });
+
+  $("#bService").innerHTML = CFG.services.map(s =>
+    '<option value="' + esc(s.id) + '">' + esc(s.name) + "</option>"
+  ).join("") + '<option value="other">Something else</option>';
+
+  const HOURS = CFG.hours;
+  const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+  function getStatus(now) {
+    const dow = now.getDay();
+    const hour = now.getHours() + now.getMinutes() / 60;
+    const today = HOURS[dow];
+    if (today && hour >= today[0] && hour < today[1]) {
+      return { open: true, text: "Open now — closes at " + pad(today[1]) + ":00" };
+    }
+    for (let i = 0; i < 8; i++) {
+      const d = (dow + i) % 7, h = HOURS[d];
+      if (!h) continue;
+      if (i === 0 && hour >= h[1]) continue;
+      const label = i === 0 ? "today" : (i === 1 ? "tomorrow" : DAY_NAMES[d]);
+      return { open: false, text: "Closed — opens " + label + " at " + pad(h[0]) + ":00" };
+    }
+    return { open: false, text: "Closed" };
+  }
+
+  function renderStatus() {
+    const st = getStatus(new Date());
+    $("#heroStatus").classList.toggle("closed", !st.open);
+    $("#heroStatusText").textContent = st.text;
+  }
+  renderStatus(); setInterval(renderStatus, 60000);
+
+  function buildSlots() {
+    const now = new Date(); const out = [];
+    for (let d = 0; d < 5 && out.length < 3; d++) {
+      const date = new Date(now); date.setDate(now.getDate() + d);
+      const hours = HOURS[date.getDay()]; if (!hours) continue;
+      for (const t of CFG.slotTimes) {
+        const [h, m] = t.split(":").map(Number);
+        if (d === 0) { const minsNow = now.getHours()*60 + now.getMinutes(); if (h*60+m <= minsNow+45) continue; }
+        if (h < hours[0] || h + 1 > hours[1]) continue;
+        out.push({ iso: isoDate(date), time: t, dayLabel: d === 0 ? "Today" : (d === 1 ? "Tomorrow" : DAY_NAMES[date.getDay()]) });
+        if (out.length >= 3) break;
+      }
+    }
+    return out;
+  }
+
+  function renderSlots() {
+    const list = $("#slotList"), slotsLeft = $("#slotsLeft"), slots = buildSlots();
+    list.innerHTML = "";
+    if (!slots.length) {
+      list.innerHTML = '<p style="font-size:.8rem;color:var(--muted);margin:0">No online slots left this week — call us.</p>';
+      slotsLeft.textContent = "Call us"; return;
+    }
+    slotsLeft.textContent = slots.length + " open";
+    slots.forEach(s => {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "slot-btn";
+      btn.innerHTML = '<span class="day">' + s.dayLabel + '</span><span>' + s.time + '</span><span class="go">Select →</span>';
+      btn.addEventListener("click", () => {
+        $("#bDate").value = s.iso; $("#bTime").value = s.time;
+        document.getElementById("booking").scrollIntoView({ behavior: "smooth", block: "start" });
+        setTimeout(() => $("#bName").focus({ preventScroll: true }), 550);
+      });
+      list.appendChild(btn);
+    });
+  }
+  renderSlots();
+
+  const byId = {}; CFG.services.forEach(s => { byId[s.id] = s; });
+  byId.other = { name:"Something else", time:"We'll confirm", price:"Quote", mins:0, note:"We'll give an exact time with your quote." };
+
+  const serviceSelect = $("#bService"), estBar = $("#estBar");
+  function updateEstimate() {
+    const s = byId[serviceSelect.value] || byId.other;
+    $("#estName").textContent = s.name; $("#estTime").textContent = s.time;
+    $("#estPrice").textContent = s.price; $("#estNote").textContent = s.note;
+    const pct = s.mins > 0 ? Math.min(100, Math.max(10, (s.mins / 480) * 100)) : 8;
+    estBar.style.width = pct + "%";
+  }
+  serviceSelect.addEventListener("change", updateEstimate); updateEstimate();
+
+  $$(".svc").forEach(card => card.addEventListener("click", () => {
+    const key = card.dataset.svc; if (!key || !byId[key]) return;
+    serviceSelect.value = key; updateEstimate();
+    document.getElementById("booking").scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => $("#bName").focus({ preventScroll: true }), 550);
+  }));
+
+  const timeSelect = $("#bTime");
+  for (let h = 8; h <= 17; h++) ["00","30"].forEach(m => {
+    if (h === 17 && m === "30") return;
+    const opt = document.createElement("option"); opt.value = h + ":" + m; opt.textContent = pad(h) + ":" + m;
+    timeSelect.appendChild(opt);
+  });
+  $("#bDate").min = isoDate(new Date());
+
+  function showAlert(el, msg, type) {
+    if (!el) return; el.textContent = msg; el.className = "alert show " + (type === "err" ? "err" : "ok");
+  }
+  function hideAlert(el) { if (el) el.className = "alert " + (el.classList.contains("err") ? "err" : "ok"); }
+
+  $("#bookingForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const ok = $("#bookingOk"), name = $("#bName").value.trim(), phone = $("#bPhone").value.trim(),
+          email = $("#bEmail").value.trim(), urgent = $("#bUrgent").value === "yes";
+    if (!name) return showAlert(ok, "Please enter your name.", "err");
+    if (!phone) return showAlert(ok, "Please enter a phone number.", "err");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAlert(ok, "Please enter a valid email address.", "err");
+    const ref = "KR-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+    const s = byId[serviceSelect.value] || byId.other;
+    showAlert(ok, "Request received! Reference " + ref + " · " + s.name + " · " + s.time + " · " + s.price +
+      (urgent ? " · URGENT — we'll call within 30 minutes." : " · We'll confirm within one working hour."), "ok");
+    $("#bookingForm").reset(); updateEstimate();
+    ok.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  const STORE = "kuro_customers_v1", SESSION = "kuro_session_v1";
+  function getCustomers() { try { const r = JSON.parse(localStorage.getItem(STORE)); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function saveCustomers(l) { localStorage.setItem(STORE, JSON.stringify(l)); }
+  function nextId() { return "KURO-" + String(getCustomers().length + 1).padStart(4, "0"); }
+
+  if (getCustomers().length === 0) {
+    const d = CFG.demoAccount;
+    saveCustomers([{ id:"KURO-0001", name:d.name, email:d.email, phone:"+1 555 0100",
+      type:d.type, vehicle:d.vehicle, pass:d.password, since:new Date().toISOString() }]);
+  }
+
+  const accountCard = $("#accountCard"), portalGrid = $("#portalGrid"), navPortalBtn = $("#navPortalBtn");
+  $("#demoHint").innerHTML = "<b>Demo:</b> " + esc(CFG.demoAccount.email) + " / " + esc(CFG.demoAccount.password);
+
+  function typeBadgeClass(t) { const m = CFG.customerTypes.find(c => c.value === t); return m ? m.level : "lo"; }
+
+  function renderSession() {
+    let session = null; try { session = JSON.parse(localStorage.getItem(SESSION)); } catch (e) {}
+    if (session && session.id) {
+      accountCard.classList.add("show"); portalGrid.style.display = "none";
+      $("#accAvatar").textContent = session.name.split(" ").map(w => w[0]).slice(0,2).join("").toUpperCase();
+      $("#accName").textContent = session.name; $("#accEmail").textContent = session.email;
+      $("#accId").textContent = session.id;
+      $("#accType").innerHTML = '<span class="badge ' + typeBadgeClass(session.type) + '">' + esc(session.type) + "</span>";
+      $("#accVehicle").textContent = session.vehicle || "—";
+      $("#accSince").textContent = new Date(session.since).toLocaleDateString(undefined, { year:"numeric", month:"short" });
+      navPortalBtn.textContent = "My Account";
+    } else {
+      accountCard.classList.remove("show"); portalGrid.style.display = ""; navPortalBtn.textContent = "Sign In";
+    }
+  }
+
+  $("#registerForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const regErr = $("#regErr"), regOk = $("#regOk"); hideAlert(regErr); hideAlert(regOk);
+    const name = $("#rName").value.trim(), phone = $("#rPhone").value.trim(),
+          email = $("#rEmail").value.trim().toLowerCase(), vehicle = $("#rVehicle").value.trim(),
+          pass = $("#rPass").value;
+    const typeEl = $('input[name="ctype"]:checked'); const type = typeEl ? typeEl.value : CFG.customerTypes[0].value;
+    if (!name) return showAlert(regErr, "Please enter your full name.", "err");
+    if (!phone) return showAlert(regErr, "Please enter a phone number.", "err");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAlert(regErr, "Please enter a valid email address.", "err");
+    if (pass.length < 6) return showAlert(regErr, "Password must be at least 6 characters.", "err");
+    const customers = getCustomers();
+    if (customers.some(c => c.email === email)) return showAlert(regErr, "An account with that email already exists.", "err");
+    const customer = { id: nextId(), name, email, phone, type, vehicle: vehicle || "—", pass, since: new Date().toISOString() };
+    customers.push(customer); saveCustomers(customers);
+    showAlert(regOk, "Account created — you're signed in. Customer type: " + type, "ok");
+    localStorage.setItem(SESSION, JSON.stringify({ id:customer.id, name:customer.name, email:customer.email, type:customer.type, vehicle:customer.vehicle, since:customer.since }));
+    e.target.reset(); setTimeout(renderSession, 650);
+  });
+
+  $("#loginForm").addEventListener("submit", e => {
+    e.preventDefault(); const loginErr = $("#loginErr"); hideAlert(loginErr);
+    const email = $("#lEmail").value.trim().toLowerCase(), pass = $("#lPass").value;
+    if (!email || !pass) return showAlert(loginErr, "Enter your email and password.", "err");
+    const c = getCustomers().find(x => x.email === email && x.pass === pass);
+    if (!c) return showAlert(loginErr, "Incorrect email or password. Try the demo account.", "err");
+    localStorage.setItem(SESSION, JSON.stringify({ id:c.id, name:c.name, email:c.email, type:c.type, vehicle:c.vehicle, since:c.since }));
+    e.target.reset(); renderSession();
+  });
+
+  $("#logoutBtn").addEventListener("click", () => {
+    localStorage.removeItem(SESSION); renderSession();
+    document.getElementById("portal").scrollIntoView({ behavior: "smooth" });
+  });
+  renderSession();
+
+  function reviewCard(r) {
+    return '<article class="rev"><div class="stars">★★★★★</div><p>' + esc(r.text) +
+      '</p><div class="who"><span class="av">' + esc(r.initials) + '</span><div><b>' + esc(r.name) +
+      '</b><small>' + esc(r.type) + "</small></div></div></article>";
+  }
+  const oneSet = CFG.reviews.map(reviewCard).join("");
+  $("#marqueeTrack").innerHTML = oneSet + oneSet;
+
+  function updateDynamic() {
+    const now = new Date();
+    $("#dynClock").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes());
+    $("#dynDate").textContent = now.toLocaleDateString(undefined, { weekday:"long", day:"numeric", month:"short" });
+
+    const st = getStatus(now);
+    $("#dynStatus").textContent = st.open ? "Open now" : "Closed";
+    $("#dynStatusIco").textContent = st.open ? "🟢" : "🔴";
+    $("#dynNext").textContent = st.text;
+
+    const done = Math.min(24, 4 + Math.floor((now.getHours() - 8) * 2));
+    $("#dynDone").textContent = st.open ? done : 0;
+
+    let wait = 15;
+    if (now.getHours() >= 11 && now.getHours() <= 14) wait = 35;
+    if (now.getHours() >= 15) wait = 20;
+    $("#dynWait").textContent = st.open ? "~" + wait + " min" : "Closed";
+    $("#dynWaitNote").textContent = st.open ? "Live estimate" : "Opens next business day";
+
+    const slots = buildSlots();
+    if (slots.length) {
+      $("#dynSlot").textContent = slots[0].dayLabel + " " + slots[0].time;
+      $("#dynSlotNote").textContent = "Book online 24/7";
+    } else {
+      $("#dynSlot").textContent = "Call us";
+      $("#dynSlotNote").textContent = "No online slots left this week";
+    }
+
+    const openDays = Object.values(HOURS).filter(Boolean).length;
+    $("#dynOpenDays").textContent = openDays + " days";
+  }
+  updateDynamic();
+  setInterval(updateDynamic, 30000);
+
+  function updateLiveBar() {
+    const st = getStatus(new Date());
+    $("#liveText").textContent = st.open
+      ? "🟢 We're open · " + CFG.services.length + " services available · current wait ~20 min"
+      : "🔴 We're closed · " + st.text + " · book online 24/7";
+  }
+  updateLiveBar(); setInterval(updateLiveBar, 60000);
+
+  if (CFG.guide) {
+    $("#guideGrid").innerHTML = CFG.guide.map((g, i) =>
+      '<button class="guide-step" data-step="' + i + '">' +
+        '<span class="g-icon">' + esc(g.icon) + "</span>" +
+        '<span class="g-num">' + esc(g.step) + "</span>" +
+        "<h3>" + esc(g.title) + "</h3>" +
+        "<p>" + esc(g.desc) + "</p>" +
+      "</button>"
+    ).join("");
+
+    $$(".guide-step").forEach(btn => btn.addEventListener("click", () => {
+      const i = Number(btn.dataset.step);
+      if (CFG.guide[i]) openGuideModal(i);
+    }));
+
+    $("#modalSteps").innerHTML = CFG.guide.map(g =>
+      '<div class="modal-step">' +
+        '<span class="m-icon">' + esc(g.icon) + "</span>" +
+        '<div><b>' + esc(g.step) + ". " + esc(g.title) + "</b><p>" + esc(g.desc) + "</p></div>" +
+      "</div>"
+    ).join("");
+  }
+
+  const modal = $("#guideModal");
+  function openGuideModal(focusStep) {
+    modal.classList.add("show");
+    document.body.style.overflow = "hidden";
+    if (focusStep != null) {
+      const el = $$(".modal-step")[focusStep];
+      if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }
+  function closeGuideModal() {
+    modal.classList.remove("show");
+    document.body.style.overflow = "";
+  }
+  $("#guideIcon").addEventListener("click", () => openGuideModal(0));
+  $("#guideModalClose").addEventListener("click", closeGuideModal);
+  modal.addEventListener("click", e => { if (e.target === modal) closeGuideModal(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeGuideModal(); });
+  $("#modalGo").addEventListener("click", closeGuideModal);
+
+  $("#footHours").textContent = "Mon–Fri 8:00–18:00 · Sat 9:00–14:00 · Online booking 24/7";
+  $("#year").textContent = new Date().getFullYear();
+
+  const progress = $("#progress"); let raf = false;
+  window.addEventListener("scroll", () => {
+    if (raf) return; raf = true;
+    requestAnimationFrame(() => {
+      const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+      progress.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%"; raf = false;
+    });
+  }, { passive: true });
+
+  const navToggle = $("#navToggle"), navLinks = $("#navLinks");
+  navToggle.addEventListener("click", () => {
+    const open = navLinks.classList.toggle("open");
+    navToggle.setAttribute("aria-expanded", String(open));
+  });
+  $$("#navLinks a").forEach(a => a.addEventListener("click", () => {
+    navLinks.classList.remove("open"); navToggle.setAttribute("aria-expanded", "false");
+  }));
+
+  const toTop = $("#toTop");
+  window.addEventListener("scroll", () => { toTop.classList.toggle("show", window.scrollY > 500); }, { passive: true });
+  toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    $$("[data-reveal]").forEach(el => io.observe(el));
+
+    const co = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        const el = e.target, target = parseFloat(el.dataset.count), dec = parseInt(el.dataset.dec || "0", 10),
+              suffix = el.dataset.suffix || "", start = performance.now();
+        (function step(t) {
+          const p = Math.min(1, (t - start) / 1100), eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = (target * eased).toFixed(dec) + suffix;
+          if (p < 1) requestAnimationFrame(step);
+        })(start); co.unobserve(el);
+      });
+    }, { threshold: 0.5 });
+    $$("[data-count]").forEach(el => co.observe(el));
+  } else {
+    $$("[data-reveal]").forEach(el => el.classList.add("in"));
+    $$("[data-count]").forEach(el => { el.textContent = el.dataset.count + (el.dataset.suffix || ""); });
+  }
+})();
