@@ -135,4 +135,14 @@ window.KURO_CONFIG = {
     vehicle: "Toyota Corolla 2018"
   }
 
+},
+
+  /* ---------- GUIDE (for people who can't read well) ---------- */
+  guide: [
+    { icon:"👆", step:"1", title:"Tap a service", desc:"Pick what your car needs. Tap the card — the form fills itself." },
+    { icon:"📅", step:"2", title:"Choose a time", desc:"Pick a day and time. Green = open. Grey = closed." },
+    { icon:"📝", step:"3", title:"Fill your name & phone", desc:"We only need your name, phone and email to confirm." },
+    { icon:"✅", step:"4", title:"Send it", desc:"Tap the orange button. We call or email you within 1 hour." },
+    { icon:"🔧", step:"5", title:"Bring your car", desc:"Come at your time. We fix it. You get an invoice by email." }
+  ]
 };
