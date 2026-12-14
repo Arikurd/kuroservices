@@ -8,7 +8,7 @@ window.KURO_CONFIG = {
   business: {
     name: "KURO Service",
     tagline: "Your car fixed right — booked online, 24/7.",
-    phone: "+1 990 010 2030",
+    phone: "+1 998 010 2030",
     phoneRaw: "+18850102030",
     email: "h0llo@kuroservice.com",
     address: "Unit 4, 128 Harrow Road",
