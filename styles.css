@@ -416,3 +416,83 @@ footer{border-top:1px solid var(--line);padding:30px 0 22px;background:#080b0e}
   .marquee-track{animation:none;width:auto;flex-wrap:wrap}
   .marquee{-webkit-mask-image:none;mask-image:none}
 }
+
+/* ============ LANGUAGE MODAL ============ */
+.lang-modal{
+  position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
+  background:rgba(5,8,10,.94);backdrop-filter:blur(10px);padding:18px;
+}
+.lang-modal.show{display:flex}
+.lang-modal-inner{
+  width:100%;max-width:460px;background:var(--card);border:1px solid var(--line);
+  border-radius:20px;padding:32px 22px 22px;text-align:center;
+  box-shadow:0 40px 100px -20px rgba(0,0,0,.95);
+}
+.lang-modal-globe{font-size:2.6rem;line-height:1;margin-bottom:12px}
+.lang-modal-title{font-size:1.25rem;margin-bottom:6px}
+.lang-modal-sub{font-size:.86rem;color:var(--muted);margin-bottom:22px}
+.lang-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.lang-card{
+  display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;
+  border:1px solid var(--line);border-radius:14px;background:var(--bg2);
+  color:var(--text);font-family:inherit;cursor:pointer;transition:.18s;
+  text-align:left;min-height:62px;
+}
+.lang-card:hover{
+  border-color:var(--accent);background:rgba(255,106,26,.07);transform:translateY(-1px);
+}
+.lang-flag{
+  width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+  background:rgba(255,106,26,.14);border:1px solid rgba(255,106,26,.3);
+  font-size:1.3rem;flex:0 0 auto;font-weight:900;color:var(--accent);
+}
+.lang-card b{display:block;font-size:1rem;margin-bottom:2px}
+.lang-card small{display:block;font-size:.74rem;color:var(--muted)}
+
+/* ============ LANGUAGE ICON (nav) ============ */
+.lang-icon{
+  width:40px;height:40px;border-radius:10px;display:grid;place-items:center;
+  background:rgba(255,106,26,.14);border:1px solid rgba(255,106,26,.35);
+  color:var(--accent);cursor:pointer;transition:.18s;flex:0 0 auto;
+}
+.lang-icon:hover{background:rgba(255,106,26,.22);transform:translateY(-1px)}
+.lang-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ============ RTL SUPPORT ============ */
+html[dir="rtl"]{direction:rtl}
+html[dir="rtl"] body{text-align:right}
+html[dir="rtl"] .slot-btn .go,
+html[dir="rtl"] .price,
+html[dir="rtl"] .svc-meta .price{margin-left:0;margin-right:auto}
+html[dir="rtl"] .guide-step .g-num{left:auto;right:12px}
+html[dir="rtl"] .to-top{right:auto;left:14px}
+html[dir="rtl"] .lang-card{text-align:right}
+html[dir="rtl"] .lang-card b,
+html[dir="rtl"] .lang-card small{direction:rtl}
+html[dir="rtl"] .hero-copy p,
+html[dir="rtl"] .hero-copy h1{direction:rtl}
+html[dir="rtl"] .nav-links{direction:rtl}
+html[dir="rtl"] .progress{
+  background:linear-gradient(270deg,var(--accent),var(--accent2));
+}
+html[dir="rtl"] .marquee-track{animation-direction:reverse}
+html[dir="rtl"] input,
+html[dir="rtl"] select,
+html[dir="rtl"] textarea{direction:rtl;text-align:right}
+html[dir="rtl"] .faq-item summary{text-align:right}
+html[dir="rtl"] .tab,
+html[dir="rtl"] table th,
+html[dir="rtl"] table td{text-align:right}
+
+@media (min-width:560px){
+  .lang-grid{grid-template-columns:1fr}
+}
+@media (min-width:820px){
+  .lang-grid{grid-template-columns:1fr 1fr 1fr}
+  .lang-card{flex-direction:column;text-align:center;padding:20px 12px}
+  .lang-card b{font-size:.94rem}
+}
+@media (max-width:819px){
+  .lang-icon{width:36px;height:36px}
+  .lang-modal-inner{padding:24px 18px 18px}
+}
