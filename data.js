@@ -5,7 +5,7 @@ window.KURO_CONFIG = {
     available: [
       { code:'en', name:'English',  native:'English',  flag:'🇬🇧', dir:'ltr' },
       { code:'ku', name:'Kurdish',  native:'کوردی',    flag:'☀️', dir:'rtl' },
-      { code:'ar', name:'Arabic',   native:'العربية',  flag:'SA', dir:'rtl' }
+      { code:'ar', name:'Arabic',   native:'العربية',  flag:'🇸🇦', dir:'rtl' }
     ]
   },
 
@@ -15,7 +15,7 @@ window.KURO_CONFIG = {
     phone: "+1 555 010 2030",
     phoneRaw: "+15550102030",
     email: "hello@kuroservice.com",
-    address: "Unit 4, 128 CHAWG Road",
+    address: "Unit 4, 128 Chawg Road",
     city: "halabja, bawakochak 4021",
     mapQuery: "128 Harrow Road Midtown",
     warranty: "12 months / 12,000 miles",
