@@ -44,7 +44,7 @@ p{margin:0 0 9px;color:var(--muted);font-size:.9rem}
 
 .nav{position:sticky;top:0;z-index:60;background:rgba(10,13,16,.88);
   backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px;position:relative}
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:.98rem;letter-spacing:.04em}
 .brand-mark{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
   background:linear-gradient(135deg,var(--accent),var(--accent2));color:#12161a;font-weight:900;font-size:.8rem}
@@ -56,12 +56,38 @@ p{margin:0 0 9px;color:var(--muted);font-size:.9rem}
   padding:8px 10px;color:var(--text);cursor:pointer;min-height:40px}
 .nav-toggle span{display:block;width:16px;height:2px;background:currentColor;margin:3px 0;border-radius:2px}
 
-/* GUIDE ICON */
-.guide-icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;
+/* GUIDE + LANGUAGE ICON BUTTONS */
+.guide-icon,.lang-icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;
   background:rgba(255,106,26,.14);border:1px solid rgba(255,106,26,.35);
-  color:var(--accent);cursor:pointer;transition:.18s;flex:0 0 auto}
-.guide-icon:hover{background:rgba(255,106,26,.22);transform:translateY(-1px)}
-.guide-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  color:var(--accent);cursor:pointer;transition:.18s;flex:0 0 auto;padding:0}
+.guide-icon:hover,.lang-icon:hover{background:rgba(255,106,26,.22);transform:translateY(-1px)}
+.guide-icon svg,.lang-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;
+  stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* LANGUAGE MODAL */
+.lang-modal{position:fixed;inset:0;z-index:110;display:none;align-items:center;
+  justify-content:center;padding:18px;background:rgba(5,8,10,.88);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.lang-modal.show{display:flex}
+.lang-modal-inner{width:100%;max-width:440px;background:linear-gradient(180deg,#141b21,#0e1317);
+  border:1px solid var(--line);border-radius:18px;padding:26px 22px 22px;text-align:center;
+  box-shadow:0 40px 90px -20px rgba(0,0,0,.95);
+  animation:modalIn .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes modalIn{from{transform:translateY(14px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.lang-modal-globe{font-size:2.4rem;margin-bottom:8px;line-height:1}
+.lang-modal-title{font-size:1.15rem;margin:0 0 4px}
+.lang-modal-sub{font-size:.8rem;color:var(--muted);margin:0 0 18px}
+.lang-grid{display:grid;gap:9px}
+.lang-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;
+  background:#0d1216;border:1px solid var(--line);color:var(--text);cursor:pointer;
+  transition:.18s;font-family:inherit;text-align:left;min-height:52px}
+.lang-card:hover{border-color:var(--accent);background:rgba(255,106,26,.08)}
+.lang-card:active{transform:scale(.98)}
+.lang-card .lang-flag{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+  font-size:1.15rem;background:rgba(255,106,26,.12);border:1px solid rgba(255,106,26,.28);
+  flex:0 0 auto;line-height:1}
+.lang-card b{display:block;font-size:.92rem;font-weight:800}
+.lang-card small{display:block;font-size:.72rem;color:var(--muted);font-weight:600;margin-top:1px}
 
 .hero{position:relative;overflow:hidden;
   padding:clamp(34px,5vw,60px) 0 clamp(24px,3vw,38px);
@@ -391,7 +417,10 @@ footer{border-top:1px solid var(--line);padding:30px 0 22px;background:#080b0e}
   body{padding-bottom:0}
   .to-top{bottom:12px}
 }
+
+/* ============ MOBILE ============ */
 @media (max-width:819px){
+  /* kill Safari sticky+backdrop-filter bug that paints dropdown behind content */
   .nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:#0a0d10}
   .nav-links{
     display:none;
@@ -406,7 +435,7 @@ footer{border-top:1px solid var(--line);padding:30px 0 22px;background:#080b0e}
     border-bottom:1px solid var(--line);
     padding:6px 0;
     z-index:100;
-    box-shadow:0 20px 40px -10px rgba(0,0,0,.85);
+    box-shadow:0 22px 44px -10px rgba(0,0,0,.9);
   }
   .nav-links.open{display:flex}
   .nav-links a{
@@ -416,8 +445,8 @@ footer{border-top:1px solid var(--line);padding:30px 0 22px;background:#080b0e}
     font-size:.92rem;
     font-weight:600;
     color:var(--text);
-    -webkit-tap-highlight-color:transparent;
     cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
   }
   .nav-links a:last-child{border-bottom:0}
   .nav-links a:active{background:rgba(255,106,26,.14);color:var(--accent)}
@@ -427,9 +456,11 @@ footer{border-top:1px solid var(--line);padding:30px 0 22px;background:#080b0e}
   body{padding-bottom:64px}
   .to-top{bottom:76px}
 }
+
 @media (hover:none){
   .svc:hover,.feature:hover,.btn-primary:hover{transform:none}
   .slot-btn:hover{background:#0d1216;border-color:var(--line)}
+  .nav-links a:hover{color:var(--text)}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none !important;transition:none !important}
@@ -437,182 +468,4 @@ footer{border-top:1px solid var(--line);padding:30px 0 22px;background:#080b0e}
   html{scroll-behavior:auto}
   .marquee-track{animation:none;width:auto;flex-wrap:wrap}
   .marquee{-webkit-mask-image:none;mask-image:none}
-}
-
-/* ============ LANGUAGE MODAL ============ */
-.lang-modal{
-  position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
-  background:rgba(5,8,10,.94);backdrop-filter:blur(10px);padding:18px;
-}
-.lang-modal.show{display:flex}
-.lang-modal-inner{
-  width:100%;max-width:460px;background:var(--card);border:1px solid var(--line);
-  border-radius:20px;padding:32px 22px 22px;text-align:center;
-  box-shadow:0 40px 100px -20px rgba(0,0,0,.95);
-}
-.lang-modal-globe{font-size:2.6rem;line-height:1;margin-bottom:12px}
-.lang-modal-title{font-size:1.25rem;margin-bottom:6px}
-.lang-modal-sub{font-size:.86rem;color:var(--muted);margin-bottom:22px}
-.lang-grid{display:grid;grid-template-columns:1fr;gap:10px}
-.lang-card{
-  display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;
-  border:1px solid var(--line);border-radius:14px;background:var(--bg2);
-  color:var(--text);font-family:inherit;cursor:pointer;transition:.18s;
-  text-align:left;min-height:62px;
-}
-.lang-card:hover{
-  border-color:var(--accent);background:rgba(255,106,26,.07);transform:translateY(-1px);
-}
-.lang-flag{
-  width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
-  background:rgba(255,106,26,.14);border:1px solid rgba(255,106,26,.3);
-  font-size:1.3rem;flex:0 0 auto;font-weight:900;color:var(--accent);
-}
-.lang-card b{display:block;font-size:1rem;margin-bottom:2px}
-.lang-card small{display:block;font-size:.74rem;color:var(--muted)}
-
-/* ============ LANGUAGE ICON (nav) ============ */
-.lang-icon{
-  width:40px;height:40px;border-radius:10px;display:grid;place-items:center;
-  background:rgba(255,106,26,.14);border:1px solid rgba(255,106,26,.35);
-  color:var(--accent);cursor:pointer;transition:.18s;flex:0 0 auto;
-}
-.lang-icon:hover{background:rgba(255,106,26,.22);transform:translateY(-1px)}
-.lang-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-
-/* ============ RTL SUPPORT ============ */
-html[dir="rtl"]{direction:rtl}
-html[dir="rtl"] body{text-align:right}
-html[dir="rtl"] .slot-btn .go,
-html[dir="rtl"] .price,
-html[dir="rtl"] .svc-meta .price{margin-left:0;margin-right:auto}
-html[dir="rtl"] .guide-step .g-num{left:auto;right:12px}
-html[dir="rtl"] .to-top{right:auto;left:14px}
-html[dir="rtl"] .lang-card{text-align:right}
-html[dir="rtl"] .lang-card b,
-html[dir="rtl"] .lang-card small{direction:rtl}
-html[dir="rtl"] .hero-copy p,
-html[dir="rtl"] .hero-copy h1{direction:rtl}
-html[dir="rtl"] .nav-links{direction:rtl}
-html[dir="rtl"] .progress{
-  background:linear-gradient(270deg,var(--accent),var(--accent2));
-}
-html[dir="rtl"] .marquee-track{animation-direction:reverse}
-html[dir="rtl"] input,
-html[dir="rtl"] select,
-html[dir="rtl"] textarea{direction:rtl;text-align:right}
-html[dir="rtl"] .faq-item summary{text-align:right}
-html[dir="rtl"] .tab,
-html[dir="rtl"] table th,
-html[dir="rtl"] table td{text-align:right}
-
-@media (min-width:560px){
-  .lang-grid{grid-template-columns:1fr}
-}
-@media (min-width:820px){
-  .lang-grid{grid-template-columns:1fr 1fr 1fr}
-  .lang-card{flex-direction:column;text-align:center;padding:20px 12px}
-  .lang-card b{font-size:.94rem}
-}
-@media (max-width:819px){
-  .lang-icon{width:36px;height:36px}
-  .lang-modal-inner{padding:24px 18px 18px}
-}
-
-/* ============ FULL-SITE DYNAMIC CAR BACKGROUND ============ */
-.site-car-bg{
-  position:fixed;
-  inset:0;
-  z-index:0;
-  overflow:hidden;
-  pointer-events:none;
-  background:#080b0e;
-}
-.car-bg-slide{
-  position:absolute;
-  inset:-4%;
-  background-size:cover;
-  background-position:center;
-  background-repeat:no-repeat;
-  opacity:0;
-  transform:scale(1.08);
-  transition:opacity 1.6s ease;
-  filter:saturate(.85) contrast(1.05) brightness(.72);
-  will-change:opacity,transform;
-}
-.car-bg-slide.active{
-  opacity:.46;
-  animation:carKenBurns 16s ease-in-out infinite alternate;
-}
-@keyframes carKenBurns{
-  0%{transform:scale(1.06) translate3d(0,0,0)}
-  100%{transform:scale(1.16) translate3d(-1.5%,-1%,0)}
-}
-
-/* dark vignette so text stays readable over cars */
-.car-bg-vignette{
-  position:absolute;inset:0;
-  background:
-    radial-gradient(ellipse at 50% 35%, rgba(10,13,16,.28) 0%, rgba(10,13,16,.72) 62%, rgba(10,13,16,.92) 100%),
-    linear-gradient(180deg, rgba(10,13,16,.72) 0%, rgba(10,13,16,.42) 38%, rgba(10,13,16,.78) 100%);
-}
-
-/* moving road lines effect */
-.car-bg-road{
-  position:absolute;inset:0;
-  background-image:
-    repeating-linear-gradient(90deg,
-      transparent 0 140px,
-      rgba(255,255,255,.035) 140px 146px);
-  opacity:.5;
-  animation:roadMove 4s linear infinite;
-  -webkit-mask-image:linear-gradient(180deg,transparent 35%,#000 78%,transparent 100%);
-  mask-image:linear-gradient(180deg,transparent 35%,#000 78%,transparent 100%);
-}
-@keyframes roadMove{
-  from{background-position-x:0}
-  to{background-position-x:-146px}
-}
-
-/* Make all page content sit above the background */
-body > *:not(.site-car-bg):not(.progress){
-  position:relative;
-  z-index:1;
-}
-
-/* Make section backgrounds semi-transparent so cars show through */
-section, footer, .nav{
-  background-color:transparent !important;
-}
-.announce{
-  background:linear-gradient(90deg,rgba(255,106,26,.28),rgba(255,161,77,.12)) !important;
-  backdrop-filter:blur(10px);
-}
-.nav{
-  background:rgba(10,13,16,.72) !important;
-  backdrop-filter:blur(16px);
-}
-.card, .hero-panel, .est-card, .account-card, .table-card{
-  background:rgba(20,26,32,.78) !important;
-  backdrop-filter:blur(12px);
-}
-#why, #reviews{
-  background:rgba(14,19,23,.58) !important;
-}
-
-/* Hero lets the current car show strongly */
-.hero{
-  background:
-    radial-gradient(760px 400px at 8% -14%, rgba(255,106,26,.18), transparent 62%),
-    linear-gradient(180deg, rgba(12,17,22,.55), rgba(10,13,16,.35)) !important;
-}
-
-@media (max-width:819px){
-  .car-bg-slide{filter:saturate(.8) contrast(1.05) brightness(.62)}
-  .car-bg-slide.active{opacity:.38}
-}
-
-@media (prefers-reduced-motion:reduce){
-  .car-bg-slide.active{animation:none;transform:scale(1.06)}
-  .car-bg-road{animation:none}
 }
