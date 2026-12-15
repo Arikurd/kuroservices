@@ -304,4 +304,292 @@
     slotsLeft.textContent = slots.length + " " + t('panel_open');
     slots.forEach(s => {
       const btn = document.createElement("button");
-      btn.type = "button
+      btn.type = "button"; btn.className = "slot-btn";
+      btn.innerHTML = '<span class="day">' + s.dayLabel + '</span><span>' + s.time + '</span><span class="go">Select →</span>';
+      btn.addEventListener("click", () => {
+        $("#bDate").value = s.iso; $("#bTime").value = s.time;
+        document.getElementById("booking").scrollIntoView({ behavior: "smooth", block: "start" });
+        setTimeout(() => $("#bName").focus({ preventScroll: true }), 550);
+      });
+      list.appendChild(btn);
+    });
+  }
+
+  /* ============ ESTIMATOR ============ */
+  function updateEstimate() {
+    const s = byId[$("#bService").value] || byId.other;
+    $("#estName").textContent = pick(s.name);
+    $("#estTime").textContent = s.time;
+    $("#estPrice").textContent = s.price;
+    $("#estNote").textContent = pick(s.note);
+    const pct = s.mins > 0 ? Math.min(100, Math.max(10, (s.mins / 480) * 100)) : 8;
+    $("#estBar").style.width = pct + "%";
+  }
+  $("#bService").addEventListener("change", updateEstimate);
+
+  /* ============ ALERTS ============ */
+  function showAlert(el, msg, type) {
+    if (!el) return; el.textContent = msg; el.className = "alert show " + (type === "err" ? "err" : "ok");
+  }
+  function hideAlert(el) { if (el) el.className = "alert " + (el.classList.contains("err") ? "err" : "ok"); }
+
+  /* ============ BOOKING ============ */
+  $("#bookingForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const ok = $("#bookingOk");
+    const name = $("#bName").value.trim();
+    const phone = $("#bPhone").value.trim();
+    const email = $("#bEmail").value.trim();
+    const urgent = $("#bUrgent").value === "yes";
+    if (!name) return showAlert(ok, "Please enter your name.", "err");
+    if (!phone) return showAlert(ok, "Please enter a phone number.", "err");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAlert(ok, "Please enter a valid email.", "err");
+    const ref = "KR-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+    const s = byId[$("#bService").value] || byId.other;
+    showAlert(ok, "Request received! " + ref + " · " + pick(s.name) + " · " + s.time + " · " + s.price, "ok");
+    $("#bookingForm").reset();
+    updateEstimate();
+    ok.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  $("#bDate").min = isoDate(new Date());
+
+  /* ============ PORTAL ============ */
+  $("#demoHint").innerHTML = "<b>" + t('portal_demo') + "</b> " + esc(CFG.demoAccount.email) + " / " + esc(CFG.demoAccount.password);
+
+  function typeBadgeClass(typeLabel) {
+    const m = CFG.customerTypes.find(c => pick(c.value) === typeLabel || c.value.en === typeLabel);
+    return m ? m.level : "lo";
+  }
+
+  function renderSession() {
+    let session = null; try { session = JSON.parse(localStorage.getItem(SESSION)); } catch (e) {}
+    if (session && session.id) {
+      accountCard.classList.add("show"); portalGrid.style.display = "none";
+      $("#accAvatar").textContent = session.name.split(" ").map(w => w[0]).slice(0,2).join("").toUpperCase();
+      $("#accName").textContent = session.name; $("#accEmail").textContent = session.email;
+      $("#accId").textContent = session.id;
+      $("#accType").innerHTML = '<span class="badge ' + typeBadgeClass(session.type) + '">' + esc(session.type) + "</span>";
+      $("#accVehicle").textContent = session.vehicle || "—";
+      $("#accSince").textContent = new Date(session.since).toLocaleDateString(undefined, { year:"numeric", month:"short" });
+      navPortalBtn.textContent = "My Account";
+    } else {
+      accountCard.classList.remove("show"); portalGrid.style.display = "";
+      navPortalBtn.textContent = t('btn_signin');
+    }
+  }
+
+  $("#registerForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const regErr = $("#regErr"), regOk = $("#regOk"); hideAlert(regErr); hideAlert(regOk);
+    const name = $("#rName").value.trim(), phone = $("#rPhone").value.trim(),
+          email = $("#rEmail").value.trim().toLowerCase(), vehicle = $("#rVehicle").value.trim(),
+          pass = $("#rPass").value;
+    const typeEl = $('input[name="ctype"]:checked'); const type = typeEl ? typeEl.value : pick(CFG.customerTypes[0].value);
+    if (!name) return showAlert(regErr, "Please enter your full name.", "err");
+    if (!phone) return showAlert(regErr, "Please enter a phone number.", "err");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAlert(regErr, "Please enter a valid email.", "err");
+    if (pass.length < 6) return showAlert(regErr, "Password must be at least 6 characters.", "err");
+    const customers = getCustomers();
+    if (customers.some(c => c.email === email)) return showAlert(regErr, "Email already exists.", "err");
+    const customer = { id: nextId(), name, email, phone, type, vehicle: vehicle || "—", pass, since: new Date().toISOString() };
+    customers.push(customer); saveCustomers(customers);
+    showAlert(regOk, "Account created!", "ok");
+    localStorage.setItem(SESSION, JSON.stringify({ id:customer.id, name:customer.name, email:customer.email, type:customer.type, vehicle:customer.vehicle, since:customer.since }));
+    e.target.reset(); setTimeout(renderSession, 650);
+  });
+
+  $("#loginForm").addEventListener("submit", e => {
+    e.preventDefault(); const loginErr = $("#loginErr"); hideAlert(loginErr);
+    const email = $("#lEmail").value.trim().toLowerCase(), pass = $("#lPass").value;
+    if (!email || !pass) return showAlert(loginErr, "Enter email and password.", "err");
+    const c = getCustomers().find(x => x.email === email && x.pass === pass);
+    if (!c) return showAlert(loginErr, "Incorrect credentials. Try demo.", "err");
+    localStorage.setItem(SESSION, JSON.stringify({ id:c.id, name:c.name, email:c.email, type:c.type, vehicle:c.vehicle, since:c.since }));
+    e.target.reset(); renderSession();
+  });
+
+  $("#logoutBtn").addEventListener("click", () => {
+    localStorage.removeItem(SESSION); renderSession();
+    document.getElementById("portal").scrollIntoView({ behavior: "smooth" });
+  });
+
+  /* ============ DYNAMIC ============ */
+  function updateDynamic() {
+    const now = new Date();
+    $("#dynClock").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes());
+    $("#dynDate").textContent = now.toLocaleDateString(undefined, { weekday:"long", day:"numeric", month:"short" });
+    const st = getStatus(now);
+    $("#dynStatus").textContent = st.open ? t('dyn_open') : t('dyn_closed');
+    $("#dynStatusIco").textContent = st.open ? "🟢" : "🔴";
+    $("#dynNext").textContent = st.text;
+    const done = Math.min(24, 4 + Math.floor((now.getHours() - 8) * 2));
+    $("#dynDone").textContent = st.open ? done : 0;
+    let wait = 15;
+    if (now.getHours() >= 11 && now.getHours() <= 14) wait = 35;
+    if (now.getHours() >= 15) wait = 20;
+    $("#dynWait").textContent = st.open ? "~" + wait + " min" : t('dyn_closed');
+    $("#dynWaitNote").textContent = st.open ? t('est_live') : t('dyn_closed');
+    const slots = buildSlots();
+    if (slots.length) {
+      $("#dynSlot").textContent = slots[0].dayLabel + " " + slots[0].time;
+      $("#dynSlotNote").textContent = t('panel_open');
+    } else {
+      $("#dynSlot").textContent = t('panel_call_us');
+      $("#dynSlotNote").textContent = t('dyn_closed');
+    }
+    $("#dynOpenDays").textContent = Object.values(HOURS).filter(Boolean).length;
+  }
+
+  function updateLiveBar() {
+    const st = getStatus(new Date());
+    $("#liveText").textContent = st.open
+      ? "🟢 " + t('live_open') + " · " + CFG.services.length + " " + t('live_services')
+      : "🔴 " + t('live_closed') + " · " + st.text;
+  }
+
+  /* ============ GUIDE MODAL ============ */
+  const guideModal = $("#guideModal");
+  function openGuideModal(focusStep) {
+    guideModal.classList.add("show");
+    document.body.style.overflow = "hidden";
+    if (focusStep != null) {
+      const el = $$(".modal-step")[focusStep];
+      if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }
+  function closeGuideModal() {
+    guideModal.classList.remove("show");
+    document.body.style.overflow = "";
+  }
+  $("#guideIcon").addEventListener("click", () => openGuideModal(0));
+  $("#guideModalClose").addEventListener("click", closeGuideModal);
+  guideModal.addEventListener("click", e => { if (e.target === guideModal) closeGuideModal(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeGuideModal(); });
+  $("#modalGo").addEventListener("click", closeGuideModal);
+
+  /* ============ PROGRESS + NAV + TOP ============ */
+  const progress = $("#progress"); let raf = false;
+  window.addEventListener("scroll", () => {
+    if (raf) return; raf = true;
+    requestAnimationFrame(() => {
+      const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+      progress.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%"; raf = false;
+    });
+  }, { passive: true });
+
+  /* ============ MOBILE NAV ============ */
+  const navToggle = $("#navToggle"), navLinks = $("#navLinks");
+  navToggle.addEventListener("click", e => {
+    e.stopPropagation();
+    const open = navLinks.classList.toggle("open");
+    navToggle.setAttribute("aria-expanded", String(open));
+  });
+  $$("#navLinks a").forEach(a => a.addEventListener("click", () => {
+    navLinks.classList.remove("open"); navToggle.setAttribute("aria-expanded", "false");
+  }));
+  document.addEventListener("click", e => {
+    if (!navLinks.classList.contains("open")) return;
+    if (e.target.closest(".nav-inner")) return;
+    navLinks.classList.remove("open");
+    navToggle.setAttribute("aria-expanded", "false");
+  });
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 819) {
+      navLinks.classList.remove("open");
+      navToggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  const toTop = $("#toTop");
+  window.addEventListener("scroll", () => { toTop.classList.toggle("show", window.scrollY > 500); }, { passive: true });
+  toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+  /* ============ REVEAL ============ */
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    $$("[data-reveal]").forEach(el => io.observe(el));
+  } else {
+    $$("[data-reveal]").forEach(el => el.classList.add("in"));
+  }
+
+  /* ============ MASTER RENDER ============ */
+  function renderAll() {
+    renderHero();
+    renderStats();
+    renderServices();
+    renderTimeGuide();
+    renderFeatures();
+    renderChips();
+    renderCustomerTypes();
+    renderFaq();
+    renderReviews();
+    renderGuide();
+    renderFooter();
+    renderServiceSelect();
+    renderTimeSelect();
+    renderSlots();
+    renderStatus();
+    updateEstimate();
+    updateDynamic();
+    updateLiveBar();
+    renderSession();
+    $("#bDate").min = isoDate(new Date());
+  }
+
+  /* ============ INITIAL LANGUAGE ============ */
+  let savedLang = null;
+  try { savedLang = localStorage.getItem("kuro_lang_v1"); } catch (err) {}
+
+  if (savedLang && CFG.language.available.some(l => l.code === savedLang)) {
+    applyLanguage(savedLang);
+  } else {
+    applyLanguage(CFG.language.default || 'en');
+    showLangModal();
+  }
+
+  /* ============ PERIODIC ============ */
+  setInterval(() => {
+    renderStatus();
+    updateDynamic();
+    updateLiveBar();
+  }, 30000);
+
+  /* ============ DYNAMIC CAR BACKGROUND ============ */
+  const carSlides = $$(".car-bg-slide");
+  let carIndex = 0;
+
+  function showCar(i) {
+    if (!carSlides.length) return;
+    carIndex = (i + carSlides.length) % carSlides.length;
+    carSlides.forEach((s, idx) => {
+      s.classList.toggle("active", idx === carIndex);
+    });
+  }
+
+  if (carSlides.length) {
+    setInterval(() => showCar(carIndex + 1), 5000);
+    const sectionToCar = [
+      { sel: "#top",      idx: 0 },
+      { sel: "#services", idx: 1 },
+      { sel: "#why",      idx: 2 },
+      { sel: "#portal",   idx: 3 }
+    ];
+    let lastScrollCar = -1;
+    window.addEventListener("scroll", () => {
+      const y = window.scrollY + window.innerHeight * 0.4;
+      let current = 0;
+      sectionToCar.forEach(item => {
+        const el = document.querySelector(item.sel);
+        if (el && el.offsetTop <= y) current = item.idx;
+      });
+      if (current !== lastScrollCar) {
+        lastScrollCar = current;
+        showCar(current);
+      }
+    }, { passive: true });
+  }
+
+})();
