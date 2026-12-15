@@ -11,7 +11,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script>
-  /* Apply saved theme before first paint */
   try {
     var savedTheme = localStorage.getItem("kuro_theme_v1");
     if (savedTheme === "light" || savedTheme === "dark") {
@@ -24,7 +23,7 @@
 
 <div class="progress" id="progress"></div>
 
-<!-- LANGUAGE MODAL (first-visit) -->
+<!-- LANGUAGE MODAL -->
 <div class="lang-modal" id="langModal" role="dialog" aria-modal="true">
   <div class="lang-modal-inner">
     <div class="lang-modal-globe">🌐</div>
@@ -110,8 +109,8 @@
     <div class="urgent" data-reveal>
       <span class="u-ico">⚡</span>
       <div>
-        <h3>Broken down or unsafe to drive?</h3>
-        <p>Call us — same‑day priority. Free pickup within 5 miles.</p>
+        <h3 data-i18n="urgent_title">Broken down or unsafe to drive?</h3>
+        <p data-i18n="urgent_desc">Call us — same-day priority. Free pickup within 5 miles.</p>
       </div>
       <a href="tel:+15550102030" class="btn btn-primary btn-sm" id="urgentCall" data-i18n="btn_call_now">Call now</a>
     </div>
@@ -183,12 +182,12 @@
         <div><h3 id="accName">—</h3><p id="accEmail">—</p></div>
       </div>
       <div class="acc-meta">
-        <div><small>Customer ID</small><b id="accId">—</b></div>
-        <div><small>Customer Type</small><b id="accType">—</b></div>
-        <div><small>Vehicle</small><b id="accVehicle">—</b></div>
-        <div><small>Member since</small><b id="accSince">—</b></div>
+        <div><small data-i18n="acc_id">Customer ID</small><b id="accId">—</b></div>
+        <div><small data-i18n="acc_type">Customer Type</small><b id="accType">—</b></div>
+        <div><small data-i18n="acc_vehicle">Vehicle</small><b id="accVehicle">—</b></div>
+        <div><small data-i18n="acc_since">Member since</small><b id="accSince">—</b></div>
       </div>
-      <button class="btn btn-ghost btn-sm" id="logoutBtn">Sign out</button>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn" data-i18n="btn_signout">Sign out</button>
     </div>
     <div class="portal-grid" id="portalGrid">
       <div class="card auth-card" data-reveal>
@@ -233,7 +232,12 @@
       </div>
       <div class="table-scroll">
         <table>
-          <thead><tr><th>Customer Type</th><th>Who it's for</th><th>What you get</th><th>Priority</th></tr></thead>
+          <thead><tr>
+            <th data-i18n="th_type">Customer Type</th>
+            <th data-i18n="th_who">Who it's for</th>
+            <th data-i18n="th_gets">What you get</th>
+            <th data-i18n="th_priority">Priority</th>
+          </tr></thead>
           <tbody id="ctypeTableBody"></tbody>
         </table>
       </div>
@@ -265,7 +269,7 @@
       <div class="card dyn-card"><div class="dyn-ico">🔧</div><h3 data-i18n="dyn_done">Cars fixed today</h3><p class="dyn-big" id="dynDone">—</p><small data-i18n="dyn_updated">Updated live</small></div>
       <div class="card dyn-card"><div class="dyn-ico">⏱️</div><h3 data-i18n="dyn_wait">Current wait</h3><p class="dyn-big" id="dynWait">—</p><small id="dynWaitNote">—</small></div>
       <div class="card dyn-card"><div class="dyn-ico">📅</div><h3 data-i18n="dyn_slot">Next free slot</h3><p class="dyn-big" id="dynSlot">—</p><small id="dynSlotNote">—</small></div>
-      <div class="card dyn-card"><div class="dyn-ico">📆</div><h3 data-i18n="dyn_open_days">Open days</h3><p class="dyn-big" id="dynOpenDays">—</p><small>Mon–Sat</small></div>
+      <div class="card dyn-card"><div class="dyn-ico">📆</div><h3 data-i18n="dyn_open_days">Open days</h3><p class="dyn-big" id="dynOpenDays">—</p><small data-i18n="day_any">Mon–Sat</small></div>
     </div>
   </div>
 </section>
@@ -313,11 +317,30 @@
     <div class="foot-grid">
       <div>
         <a href="#top" class="brand" style="margin-bottom:10px"><span class="brand-mark">KS</span><span>KURO<small>SERVICE</small></span></a>
-        <p style="font-size:.8rem;max-width:260px">A modern workshop for drivers who value clear prices.</p>
+        <p style="font-size:.8rem;max-width:260px" data-i18n="foot_tagline">A modern workshop for drivers who value clear prices.</p>
       </div>
-      <div><h5>Services</h5><ul><li><a href="#services">Oil & filter change</a></li><li><a href="#services">Brakes & suspension</a></li><li><a href="#services">Engine diagnostics</a></li><li><a href="#services">Fleet servicing</a></li></ul></div>
-      <div><h5>Company</h5><ul><li><a href="#why">Why KURO</a></li><li><a href="#reviews">Reviews</a></li><li><a href="#guide">How it works</a></li><li><a href="#faq">FAQ</a></li></ul></div>
-      <div><h5>Contact</h5><ul id="footContact"></ul></div>
+      <div>
+        <h5 data-i18n="foot_services">Services</h5>
+        <ul>
+          <li><a href="#services" data-i18n="foot_l1">Oil & filter change</a></li>
+          <li><a href="#services" data-i18n="foot_l2">Brakes & suspension</a></li>
+          <li><a href="#services" data-i18n="foot_l3">Engine diagnostics</a></li>
+          <li><a href="#services" data-i18n="foot_l4">Fleet servicing</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5 data-i18n="foot_company">Company</h5>
+        <ul>
+          <li><a href="#why" data-i18n="foot_l5">Why KURO</a></li>
+          <li><a href="#reviews" data-i18n="foot_l6">Reviews</a></li>
+          <li><a href="#guide" data-i18n="foot_l7">How it works</a></li>
+          <li><a href="#faq" data-i18n="foot_l8">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5 data-i18n="foot_contact">Contact</h5>
+        <ul id="footContact"></ul>
+      </div>
     </div>
     <div class="foot-bottom">
       <span>© <span id="year"></span> KURO Service. <span data-i18n="foot_rights">All rights reserved.</span></span>
