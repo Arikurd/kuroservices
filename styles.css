@@ -1,500 +1,333 @@
-:root{
-  --bg:#06110d;
-  --bg2:#0b1f18;
-  --card:#102b21;
-  --line:#1e4637;
-  --text:#f4efe6;
-  --muted:#9eb3a8;
-  --accent:#d4af37;
-  --accent2:#f3d27a;
-  --gold-dark:#8c6d1f;
-  --btn-text:#07130f;
-  --ok:#34d399;
-  --r:14px;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-  line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit;text-decoration:none}
-img{max-width:100%;display:block}
-.wrap{width:min(1180px,94vw);margin-inline:auto}
-section{padding:clamp(34px,4.5vw,64px) 0}
-h1,h2,h3,h4{
-  font-family:Georgia,"Times New Roman",serif;
-  line-height:1.15;margin:0 0 8px;letter-spacing:.01em;color:var(--text);font-weight:700;
-}
-h1{font-size:clamp(2rem,4.6vw,3.2rem)}
-h2{font-size:clamp(1.4rem,2.7vw,2.05rem)}
-h3{font-size:1.05rem}
-p{margin:0 0 10px;color:var(--muted);font-size:.9rem}
-.eyebrow{display:inline-block;font-size:.64rem;font-weight:800;letter-spacing:.22em;
-  text-transform:uppercase;color:var(--accent);margin-bottom:6px}
-.sec-head{max-width:620px;margin-bottom:22px}
-.sec-head.center{margin-inline:auto;text-align:center}
-.sec-head p{margin:0}
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d10">
+<meta name="description" content="KURO Service — trusted local mechanics. Book online 24/7.">
+<title>KURO Service — Auto Repair & 24/7 Online Booking</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
 
-.progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:90;
-  background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .1s linear}
+<div class="progress" id="progress"></div>
 
-.announce{
-  background:linear-gradient(90deg,rgba(212,175,55,.18),rgba(16,43,33,.65));
-  border-bottom:1px solid rgba(212,175,55,.3);text-align:center;
-  font-size:.75rem;font-weight:700;color:#f3d27a;padding:8px 14px;letter-spacing:.02em;
-}
-.announce a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+<!-- LANGUAGE MODAL (first-visit) -->
+<div class="lang-modal" id="langModal" role="dialog" aria-modal="true">
+  <div class="lang-modal-inner">
+    <div class="lang-modal-globe">🌐</div>
+    <h2 class="lang-modal-title" data-i18n="lang_modal_title">Choose your language</h2>
+    <p class="lang-modal-sub" data-i18n="lang_modal_sub">Select the language you prefer</p>
+    <div class="lang-grid" id="langGrid"></div>
+  </div>
+</div>
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  padding:11px 20px;border-radius:10px;font-weight:800;font-size:.84rem;
-  letter-spacing:.03em;border:1px solid transparent;cursor:pointer;transition:.2s;
-  font-family:inherit;min-height:42px;touch-action:manipulation}
-.btn-primary{
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
-  color:var(--btn-text);
-  box-shadow:0 10px 24px -10px rgba(212,175,55,.65);
-}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 28px -10px rgba(212,175,55,.85)}
-.btn-ghost{background:rgba(16,43,33,.45);border-color:rgba(212,175,55,.35);color:var(--text)}
-.btn-ghost:hover{border-color:var(--accent);color:var(--accent2)}
-.btn-block{width:100%}
-.btn-sm{padding:9px 14px;font-size:.78rem;min-height:38px}
+<div class="announce" id="announce"></div>
 
-.nav{position:sticky;top:0;z-index:60;background:rgba(6,17,13,.92);
-  backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,175,55,.2)}
-.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;height:64px;position:relative}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1rem;letter-spacing:.08em;
-  font-family:Georgia,"Times New Roman",serif}
-.brand-mark{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
-  color:var(--btn-text);font-weight:900;font-size:.8rem;
-  box-shadow:0 6px 16px -6px rgba(212,175,55,.6)}
-.brand small{display:block;font-size:.54rem;letter-spacing:.3em;color:var(--accent2);
-  font-weight:600;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-.nav-links{display:flex;align-items:center;gap:20px;font-size:.82rem;font-weight:600;color:var(--muted)}
-.nav-links a:hover{color:var(--accent2)}
-.nav-cta{display:flex;align-items:center;gap:8px}
-.nav-toggle{display:none;background:none;border:1px solid rgba(212,175,55,.35);border-radius:9px;
-  padding:8px 10px;color:var(--accent2);cursor:pointer;min-height:40px}
-.nav-toggle span{display:block;width:16px;height:2px;background:currentColor;margin:3px 0;border-radius:2px}
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="#top" class="brand">
+      <span class="brand-mark">KS</span>
+      <span>KURO<small>SERVICE</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#services" data-i18n="nav_services">Services</a>
+      <a href="#why" data-i18n="nav_why">Why KURO</a>
+      <a href="#booking" data-i18n="nav_booking">Book Online</a>
+      <a href="#portal" data-i18n="nav_portal">Portal</a>
+      <a href="#guide" data-i18n="nav_guide">How it works</a>
+      <a href="#faq" data-i18n="nav_faq">FAQ</a>
+    </nav>
+    <div class="nav-cta">
+      <button class="lang-icon" id="langIcon" aria-label="Change language" title="Change language">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.5 2.5 15.5 0 18 -2.5-2.5-2.5-15.5 0-18z"/></svg>
+      </button>
+      <button class="guide-icon" id="guideIcon" aria-label="Open visual guide" title="How it works">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.2-3 4"/><circle cx="12" cy="17.5" r=".8" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <a href="#portal" class="btn btn-ghost btn-sm" id="navPortalBtn" data-i18n="btn_signin">Sign In</a>
+      <a href="#booking" class="btn btn-primary btn-sm" data-i18n="btn_book">Book Now</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
 
-/* GUIDE + LANGUAGE ICON BUTTONS */
-.guide-icon,.lang-icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;
-  background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.38);
-  color:var(--accent2);cursor:pointer;transition:.18s;flex:0 0 auto;padding:0}
-.guide-icon:hover,.lang-icon:hover{background:rgba(212,175,55,.24);transform:translateY(-1px)}
-.guide-icon svg,.lang-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;
-  stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="pill" id="heroStatus"><i class="dot"></i><span id="heroStatusText">Open now</span></span>
+      <h1 id="heroTitle"></h1>
+      <p id="heroLead" data-i18n="hero_lead"></p>
+      <div class="hero-actions">
+        <a href="#booking" class="btn btn-primary" data-i18n="btn_quote">Get a free quote →</a>
+        <a href="#guide" class="btn btn-ghost" data-i18n="btn_guide">How it works</a>
+      </div>
+      <div class="trust-row" id="trustRow"></div>
+    </div>
+    <aside class="hero-panel">
+      <div class="panel-top">
+        <h4 data-i18n="panel_next">Next available slots</h4>
+        <span class="tag" id="slotsLeft">…</span>
+      </div>
+      <div class="slot-list" id="slotList"></div>
+      <a href="#booking" class="btn btn-ghost btn-sm btn-block" data-i18n="btn_book_another">Book another time</a>
+    </aside>
+  </div>
+  <div class="wrap"><div class="stats" id="statsRow"></div></div>
+</section>
 
-/* LANGUAGE MODAL */
-.lang-modal{position:fixed;inset:0;z-index:110;display:none;align-items:center;
-  justify-content:center;padding:18px;background:rgba(3,10,7,.88);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.lang-modal.show{display:flex}
-.lang-modal-inner{width:100%;max-width:440px;
-  background:linear-gradient(180deg,#102b21,#081712);
-  border:1px solid rgba(212,175,55,.35);border-radius:18px;padding:26px 22px 22px;text-align:center;
-  box-shadow:0 40px 90px -20px rgba(0,0,0,.95);
-  animation:modalIn .32s cubic-bezier(.2,.8,.2,1)}
-@keyframes modalIn{from{transform:translateY(14px) scale(.97);opacity:0}to{transform:none;opacity:1}}
-.lang-modal-globe{font-size:2.4rem;margin-bottom:8px;line-height:1}
-.lang-modal-title{font-size:1.25rem;margin:0 0 4px;color:var(--accent2)}
-.lang-modal-sub{font-size:.8rem;color:var(--muted);margin:0 0 18px}
-.lang-grid{display:grid;gap:9px}
-.lang-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;
-  background:#081712;border:1px solid var(--line);color:var(--text);cursor:pointer;
-  transition:.18s;font-family:inherit;text-align:left;min-height:52px}
-.lang-card:hover{border-color:var(--accent);background:rgba(212,175,55,.1)}
-.lang-card:active{transform:scale(.98)}
-.lang-card .lang-flag{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
-  font-size:1.15rem;background:rgba(212,175,55,.14);border:1px solid rgba(212,175,55,.35);
-  flex:0 0 auto;line-height:1}
-.lang-card b{display:block;font-size:.92rem;font-weight:800}
-.lang-card small{display:block;font-size:.72rem;color:var(--muted);font-weight:600;margin-top:1px}
+<section id="services">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <span class="eyebrow" data-i18n="sec_services_eyebrow">Services & times</span>
+      <h2 data-i18n="sec_services_title">Prices you can see. Times you can plan around.</h2>
+      <p data-i18n="sec_services_desc">Every job shows how long we need the car.</p>
+    </div>
+    <div class="svc-grid" id="svcGrid" data-reveal></div>
+    <div class="time-guide" id="timeGuide" data-reveal></div>
+    <div class="live-bar" data-reveal>
+      <span class="live-dot"></span>
+      <span id="liveText">Loading live status…</span>
+    </div>
+    <div class="urgent" data-reveal>
+      <span class="u-ico">⚡</span>
+      <div>
+        <h3>Broken down or unsafe to drive?</h3>
+        <p>Call us — same‑day priority. Free pickup within 5 miles.</p>
+      </div>
+      <a href="tel:+15550102030" class="btn btn-primary btn-sm" id="urgentCall" data-i18n="btn_call_now">Call now</a>
+    </div>
+  </div>
+</section>
 
-.hero{position:relative;overflow:hidden;
-  padding:clamp(38px,5.2vw,68px) 0 clamp(28px,3.4vw,44px);
-  background:
-    radial-gradient(760px 420px at 12% -10%, rgba(20,78,58,.55), transparent 62%),
-    radial-gradient(620px 360px at 92% 8%, rgba(212,175,55,.16), transparent 60%),
-    linear-gradient(180deg,#0a1c15,#06110d);
-  border-bottom:1px solid rgba(212,175,55,.22)}
-.hero::before{content:"";position:absolute;inset:0;pointer-events:none;
-  background-image:
-    linear-gradient(rgba(212,175,55,.045) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(212,175,55,.045) 1px,transparent 1px);
-  background-size:60px 60px;
-  -webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 28%,transparent 76%);
-  mask-image:radial-gradient(ellipse at 50% 0%,#000 28%,transparent 76%)}
-.hero-grid{position:relative;display:grid;gap:26px;align-items:center}
-.hero-copy h1{margin-bottom:12px}
-.hero-copy h1 em{font-style:normal;
-  background:linear-gradient(120deg,var(--accent),var(--accent2));
-  -webkit-background-clip:text;background-clip:text;color:transparent}
-.hero-copy p{max-width:520px;font-size:.95rem;margin-bottom:18px}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;
-  font-size:.74rem;font-weight:700;background:rgba(16,43,33,.75);
-  border:1px solid rgba(212,175,55,.3);color:var(--text);margin-bottom:14px}
-.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);
-  box-shadow:0 0 0 4px rgba(52,211,153,.18);flex:0 0 auto;animation:pulse 2s infinite}
-.pill.closed .dot{background:#f87171;box-shadow:0 0 0 4px rgba(248,113,113,.18)}
-@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(52,211,153,0)}}
-.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
-.trust-row{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.76rem;color:var(--muted);font-weight:600}
-.trust-row span{display:flex;align-items:center;gap:6px}
-.trust-row span::before{content:"◆";color:var(--accent);font-size:.55rem}
+<section id="why" style="background:var(--bg2);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head center" data-reveal>
+      <span class="eyebrow" data-i18n="sec_why_eyebrow">Why KURO Service</span>
+      <h2 data-i18n="sec_why_title">Everything a modern workshop should be doing online.</h2>
+    </div>
+    <div class="why-grid" id="whyGrid" data-reveal></div>
+    <div class="chip-row" id="chipRow" data-reveal></div>
+  </div>
+</section>
 
-.hero-panel{
-  background:linear-gradient(180deg,rgba(16,43,33,.92),rgba(8,23,18,.96));
-  border:1px solid rgba(212,175,55,.3);border-radius:18px;padding:18px;
-  box-shadow:0 30px 70px -34px rgba(0,0,0,.95);position:relative;overflow:hidden}
-.hero-panel::after{content:"";position:absolute;top:-60px;right:-60px;width:170px;height:170px;
-  border-radius:50%;background:radial-gradient(circle,rgba(212,175,55,.22),transparent 70%);pointer-events:none}
-.panel-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;position:relative}
-.panel-top h4{margin:0;font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;
-  color:var(--accent2);font-weight:800;font-family:inherit}
-.tag{font-size:.66rem;font-weight:800;color:var(--btn-text);background:linear-gradient(135deg,var(--accent),var(--accent2));
-  border-radius:99px;padding:3px 10px;white-space:nowrap}
-.slot-list{display:grid;gap:8px;margin-bottom:12px;position:relative}
-.slot-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:10px;
-  background:#07140f;border:1px solid var(--line);color:var(--text);
-  font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;transition:.18s;text-align:left;min-height:44px}
-.slot-btn:hover{border-color:var(--accent);background:rgba(212,175,55,.08)}
-.slot-btn .day{color:var(--muted);font-weight:600;font-size:.72rem;min-width:62px}
-.slot-btn .go{margin-left:auto;color:var(--accent2);font-size:.72rem;font-weight:800}
+<section id="booking">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <span class="eyebrow" data-i18n="sec_booking_eyebrow">Book Online</span>
+      <h2 data-i18n="sec_booking_title">Request a quote or book a slot — anytime.</h2>
+      <p data-i18n="sec_booking_desc">Pick a service and watch the live estimate update.</p>
+    </div>
+    <div class="booking-grid" data-reveal>
+      <form class="card" id="bookingForm" novalidate>
+        <div class="alert ok" id="bookingOk"></div>
+        <div class="form-grid">
+          <div class="field"><label for="bName" data-i18n="form_name">Full name</label><input id="bName" type="text" placeholder="Alex Morgan" required></div>
+          <div class="field"><label for="bPhone" data-i18n="form_phone">Phone</label><input id="bPhone" type="tel" placeholder="+1 555 010 2030" required></div>
+          <div class="field"><label for="bEmail" data-i18n="form_email">Email</label><input id="bEmail" type="email" placeholder="you@email.com" required></div>
+          <div class="field"><label for="bVehicle" data-i18n="form_vehicle">Vehicle</label><input id="bVehicle" type="text" placeholder="Toyota Corolla 2018"></div>
+          <div class="field"><label for="bService" data-i18n="form_service">Service needed</label><select id="bService"></select></div>
+          <div class="field"><label for="bDate" data-i18n="form_date">Preferred date</label><input id="bDate" type="date"></div>
+          <div class="field"><label for="bTime" data-i18n="form_time">Drop-off time</label><select id="bTime"></select></div>
+          <div class="field"><label for="bUrgent" data-i18n="form_urgent">Urgency</label>
+            <select id="bUrgent"><option value="no" data-i18n="urgency_no">Normal booking</option><option value="yes" data-i18n="urgency_yes">Same-day needed</option></select>
+          </div>
+          <div class="field full"><label for="bNotes" data-i18n="form_notes">Describe the problem (optional)</label><textarea id="bNotes"></textarea></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:12px" data-i18n="btn_send_booking">Send booking request</button>
+        <p class="form-note" data-i18n="form_note">By submitting you agree to be contacted.</p>
+      </form>
+      <aside class="card est-card" id="estCard">
+        <span class="eyebrow" data-i18n="est_live">Live estimate</span>
+        <h3 id="estName">—</h3>
+        <div class="est-row">
+          <div class="est-box"><small data-i18n="est_time">Time in shop</small><b id="estTime">—</b></div>
+          <div class="est-box"><small data-i18n="est_price">Price</small><b id="estPrice">—</b></div>
+        </div>
+        <div class="est-bar"><i id="estBar"></i></div>
+        <p id="estNote">—</p>
+        <p class="form-note" data-i18n="est_note">Final price confirmed before any work starts.</p>
+      </aside>
+    </div>
+  </div>
+</section>
 
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:26px;position:relative}
-.stat{background:rgba(16,43,33,.68);border:1px solid rgba(212,175,55,.22);
-  border-radius:12px;padding:14px 16px;backdrop-filter:blur(6px)}
-.stat b{display:block;font-size:1.4rem;color:var(--accent2);letter-spacing:-.02em;
-  font-family:Georgia,"Times New Roman",serif}
-.stat span{font-size:.72rem;color:var(--muted);font-weight:600}
+<section id="portal" class="portal">
+  <div class="wrap">
+    <div class="sec-head center" data-reveal>
+      <span class="eyebrow" data-i18n="sec_portal_eyebrow">Customer Portal</span>
+      <h2 data-i18n="sec_portal_title">Sign in or create your KURO account</h2>
+      <p data-i18n="sec_portal_desc">We ask for a few details at sign-up.</p>
+    </div>
+    <div class="card account-card" id="accountCard">
+      <div class="acc-top">
+        <div class="acc-avatar" id="accAvatar">KS</div>
+        <div><h3 id="accName">—</h3><p id="accEmail">—</p></div>
+      </div>
+      <div class="acc-meta">
+        <div><small>Customer ID</small><b id="accId">—</b></div>
+        <div><small>Customer Type</small><b id="accType">—</b></div>
+        <div><small>Vehicle</small><b id="accVehicle">—</b></div>
+        <div><small>Member since</small><b id="accSince">—</b></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">Sign out</button>
+    </div>
+    <div class="portal-grid" id="portalGrid">
+      <div class="card auth-card" data-reveal>
+        <h3 data-i18n="portal_signin">Sign In</h3>
+        <p class="sub" data-i18n="portal_signin_sub">Access your bookings.</p>
+        <div class="alert err" id="loginErr"></div>
+        <form id="loginForm" novalidate>
+          <div class="field"><label for="lEmail" data-i18n="portal_email">Email</label><input id="lEmail" type="email" required></div>
+          <div class="field" style="margin-top:10px"><label for="lPass" data-i18n="portal_password">Password</label><input id="lPass" type="password" required></div>
+          <button class="btn btn-primary btn-block" type="submit" style="margin-top:12px" data-i18n="btn_signin">Sign In</button>
+        </form>
+        <div class="hint" id="demoHint"></div>
+      </div>
+      <div class="card auth-card" data-reveal>
+        <h3 data-i18n="portal_create">Create Your Account</h3>
+        <p class="sub" data-i18n="portal_create_sub">Takes 30 seconds.</p>
+        <div class="alert err" id="regErr"></div>
+        <div class="alert ok" id="regOk"></div>
+        <form id="registerForm" novalidate>
+          <div class="form-grid">
+            <div class="field"><label for="rName" data-i18n="form_name">Full name</label><input id="rName" type="text" required></div>
+            <div class="field"><label for="rPhone" data-i18n="form_phone">Phone</label><input id="rPhone" type="tel" required></div>
+            <div class="field full"><label for="rEmail" data-i18n="form_email">Email</label><input id="rEmail" type="email" required></div>
+          </div>
+          <fieldset class="ctype">
+            <legend data-i18n="portal_ctypes">Customer type — how should we classify you?</legend>
+            <div class="ctype-opts" id="ctypeOpts"></div>
+          </fieldset>
+          <div class="form-grid">
+            <div class="field"><label for="rVehicle" data-i18n="form_vehicle">Vehicle (optional)</label><input id="rVehicle" type="text"></div>
+            <div class="field"><label for="rPass" data-i18n="portal_password">Password</label><input id="rPass" type="password" required></div>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" style="margin-top:12px" data-i18n="portal_cta">Create account</button>
+          <p class="form-note" data-i18n="portal_table_desc">Your details are stored securely.</p>
+        </form>
+      </div>
+    </div>
+    <div class="card table-card" data-reveal>
+      <div class="table-head">
+        <h3 data-i18n="portal_table_title">Customer types & what each one gets</h3>
+        <p data-i18n="portal_table_desc">Every account is tagged.</p>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Customer Type</th><th>Who it's for</th><th>What you get</th><th>Priority</th></tr></thead>
+          <tbody id="ctypeTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
 
-.svc-grid{display:grid;gap:11px}
-.svc{display:flex;gap:12px;padding:14px;border:1px solid var(--line);border-radius:13px;
-  background:linear-gradient(180deg,var(--card),var(--bg2));transition:.2s;cursor:pointer}
-.svc:hover{border-color:var(--accent);transform:translateY(-2px);
-  box-shadow:0 14px 30px -18px rgba(212,175,55,.45)}
-.svc .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:0 0 auto;
-  background:rgba(212,175,55,.14);border:1px solid rgba(212,175,55,.32);color:var(--accent2);font-size:.86rem}
-.svc-body{flex:1;min-width:0}
-.svc h4{font-size:.92rem;margin:0 0 2px}
-.svc p{font-size:.74rem;margin:0}
-.svc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
-.dur{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;
-  font-size:.68rem;font-weight:700;background:rgba(212,175,55,.12);
-  border:1px solid rgba(212,175,55,.3);color:var(--accent2);white-space:nowrap}
-.dur.fast{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.32);color:#7ee2a8}
-.price{margin-left:auto;font-weight:800;font-size:.78rem;color:var(--accent2);white-space:nowrap}
+<section id="reviews" style="background:var(--bg2);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head center" data-reveal>
+      <span class="eyebrow" data-i18n="sec_reviews_eyebrow">Customer Trust</span>
+      <h2 data-i18n="sec_reviews_title">What drivers say about KURO</h2>
+      <p data-i18n="sec_reviews_desc">Real reviews — visible to everyone.</p>
+    </div>
+  </div>
+  <div class="marquee" data-reveal><div class="marquee-track" id="marqueeTrack"></div></div>
+</section>
 
-.time-guide{display:grid;gap:10px;margin-top:14px;padding:16px;border-radius:14px;
-  background:linear-gradient(135deg,rgba(16,43,33,.85),rgba(212,175,55,.08));
-  border:1px solid rgba(212,175,55,.28)}
-.guide-item b{display:block;font-size:.84rem;color:var(--accent2);margin-bottom:2px}
-.guide-item span{font-size:.72rem;color:var(--muted);font-weight:600}
+<section id="dynamic">
+  <div class="wrap">
+    <div class="sec-head center" data-reveal>
+      <span class="eyebrow" data-i18n="sec_dynamic_eyebrow">Live & Dynamic</span>
+      <h2 data-i18n="sec_dynamic_title">Things that update by themselves</h2>
+      <p data-i18n="sec_dynamic_desc">These change automatically.</p>
+    </div>
+    <div class="dyn-grid" data-reveal>
+      <div class="card dyn-card"><div class="dyn-ico">🕐</div><h3 data-i18n="dyn_now">Right now</h3><p id="dynClock" class="dyn-big">—</p><small id="dynDate">—</small></div>
+      <div class="card dyn-card"><div class="dyn-ico" id="dynStatusIco">🟢</div><h3 data-i18n="dyn_status">Shop status</h3><p id="dynStatus" class="dyn-big">—</p><small id="dynNext">—</small></div>
+      <div class="card dyn-card"><div class="dyn-ico">🔧</div><h3 data-i18n="dyn_done">Cars fixed today</h3><p class="dyn-big" id="dynDone">—</p><small data-i18n="dyn_updated">Updated live</small></div>
+      <div class="card dyn-card"><div class="dyn-ico">⏱️</div><h3 data-i18n="dyn_wait">Current wait</h3><p class="dyn-big" id="dynWait">—</p><small id="dynWaitNote">—</small></div>
+      <div class="card dyn-card"><div class="dyn-ico">📅</div><h3 data-i18n="dyn_slot">Next free slot</h3><p class="dyn-big" id="dynSlot">—</p><small id="dynSlotNote">—</small></div>
+      <div class="card dyn-card"><div class="dyn-ico">📆</div><h3 data-i18n="dyn_open_days">Open days</h3><p class="dyn-big" id="dynOpenDays">—</p><small>Mon–Sat</small></div>
+    </div>
+  </div>
+</section>
 
-.live-bar{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 16px;
-  border-radius:11px;background:var(--card);border:1px solid rgba(212,175,55,.24);
-  font-size:.82rem;font-weight:600;color:var(--text)}
-.live-dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:0 0 auto;
-  box-shadow:0 0 0 4px rgba(52,211,153,.18);animation:pulse 2s infinite}
+<section id="guide">
+  <div class="wrap">
+    <div class="sec-head center" data-reveal>
+      <span class="eyebrow" data-i18n="sec_guide_eyebrow">How it works</span>
+      <h2 data-i18n="sec_guide_title">No reading needed — just follow the icons</h2>
+      <p data-i18n="sec_guide_desc">Tap any step to jump straight to the booking form.</p>
+    </div>
+    <div class="guide-grid" id="guideGrid" data-reveal></div>
+    <div class="guide-cta" data-reveal>
+      <a href="#booking" class="btn btn-primary" data-i18n="btn_start_now">Start now →</a>
+    </div>
+  </div>
+</section>
 
-.urgent{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:14px;padding:16px;
-  border-radius:14px;background:linear-gradient(135deg,rgba(212,175,55,.14),rgba(16,43,33,.75));
-  border:1px solid rgba(212,175,55,.35)}
-.urgent .u-ico{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
-  background:rgba(212,175,55,.18);border:1px solid rgba(212,175,55,.4);color:var(--accent2);font-size:1.1rem}
-.urgent div{flex:1;min-width:180px}
-.urgent h3{font-size:.95rem;margin-bottom:2px}
-.urgent p{font-size:.78rem;margin:0}
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <span class="eyebrow" data-i18n="sec_faq_eyebrow">Quick Answers</span>
+      <h2 data-i18n="sec_faq_title">The questions we used to get on the phone all day</h2>
+    </div>
+    <div class="faq-grid" id="faqGrid" data-reveal></div>
+  </div>
+</section>
 
-.why-grid{display:grid;gap:11px}
-.card{background:linear-gradient(180deg,var(--card),var(--bg2));
-  border:1px solid var(--line);border-radius:var(--r);padding:18px}
-.feature{transition:.2s}
-.feature:hover{border-color:var(--accent);transform:translateY(-3px)}
-.f-icon{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;margin-bottom:10px;
-  background:rgba(212,175,55,.14);border:1px solid rgba(212,175,55,.32);color:var(--accent2)}
-.f-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.f-num{font-size:.66rem;font-weight:800;color:var(--accent);letter-spacing:.14em}
-.feature h3{font-size:.94rem;margin-bottom:4px}
-.feature p{font-size:.78rem;margin:0}
+<section id="contact">
+  <div class="wrap">
+    <div class="cta-band" data-reveal>
+      <span class="eyebrow" data-i18n="sec_contact_eyebrow">Ready When You Are</span>
+      <h2 data-i18n="sec_contact_title">Book your slot in under 60 seconds.</h2>
+      <p data-i18n="sec_contact_desc">No phone calls, no waiting on hold.</p>
+      <div class="hero-actions">
+        <a href="#booking" class="btn btn-primary" data-i18n="btn_book_online">Book Online →</a>
+        <a href="tel:+15550102030" class="btn btn-ghost" id="ctaCall" data-i18n="btn_call">Call</a>
+      </div>
+    </div>
+  </div>
+</section>
 
-.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:99px;
-  font-size:.74rem;font-weight:700;background:var(--card);border:1px solid rgba(212,175,55,.25);color:var(--text)}
-.chip::before{content:"✦";color:var(--accent);font-weight:900}
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a href="#top" class="brand" style="margin-bottom:10px"><span class="brand-mark">KS</span><span>KURO<small>SERVICE</small></span></a>
+        <p style="font-size:.8rem;max-width:260px">A modern workshop for drivers who value clear prices.</p>
+      </div>
+      <div><h5>Services</h5><ul><li><a href="#services">Oil & filter change</a></li><li><a href="#services">Brakes & suspension</a></li><li><a href="#services">Engine diagnostics</a></li><li><a href="#services">Fleet servicing</a></li></ul></div>
+      <div><h5>Company</h5><ul><li><a href="#why">Why KURO</a></li><li><a href="#reviews">Reviews</a></li><li><a href="#guide">How it works</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h5>Contact</h5><ul id="footContact"></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year"></span> KURO Service. <span data-i18n="foot_rights">All rights reserved.</span></span>
+      <span data-i18n="foot_hours">Mon–Fri 8:00–18:00</span>
+    </div>
+  </div>
+</footer>
 
-.booking-grid{display:grid;gap:16px;align-items:start}
-.form-grid{display:grid;grid-template-columns:1fr;gap:11px}
-.field{margin:0}
-.field.full{grid-column:1/-1}
-label{display:block;font-size:.72rem;font-weight:700;color:var(--muted);margin-bottom:5px}
-input,select,textarea{width:100%;padding:11px 12px;background:#07140f;border:1px solid var(--line);
-  border-radius:9px;color:var(--text);font:inherit;font-size:.86rem;transition:.18s;min-height:44px}
-textarea{resize:vertical;min-height:74px}
-input::placeholder,textarea::placeholder{color:#5d7569}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
-  box-shadow:0 0 0 3px rgba(212,175,55,.2)}
-.form-note{font-size:.72rem;color:var(--muted);margin-top:8px}
-.alert{padding:10px 12px;border-radius:9px;font-size:.8rem;font-weight:600;margin-bottom:11px;display:none}
-.alert.show{display:block}
-.alert.ok{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);color:#7ee2a8}
-.alert.err{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);color:#ffb4b4}
+<div class="sticky-cta">
+  <a href="tel:+15550102030" class="btn btn-ghost btn-sm" id="stickyCall" data-i18n="btn_call">📞 Call</a>
+  <a href="#booking" class="btn btn-primary btn-sm" data-i18n="btn_book">Book →</a>
+</div>
 
-.est-card{position:relative;overflow:hidden;border-color:rgba(212,175,55,.3)}
-.est-card h3{font-size:1.1rem;margin-bottom:10px;color:var(--accent2)}
-.est-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
-.est-box{background:#07140f;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.est-box small{display:block;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--muted);font-weight:800;margin-bottom:2px}
-.est-box b{font-size:.94rem;color:var(--text)}
-.est-card p{font-size:.8rem;margin-bottom:12px}
-.est-bar{height:6px;border-radius:99px;background:#07140f;border:1px solid var(--line);overflow:hidden;margin-bottom:12px}
-.est-bar i{display:block;height:100%;width:15%;border-radius:99px;
-  background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s cubic-bezier(.4,0,.2,1)}
+<button class="to-top" id="toTop" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button>
 
-.portal{background:linear-gradient(180deg,transparent,rgba(212,175,55,.05) 45%,transparent)}
-.portal-grid{display:grid;gap:14px;align-items:start}
-.auth-card h3{font-size:1.05rem;margin-bottom:4px}
-.auth-card .sub{font-size:.78rem;color:var(--muted);margin-bottom:13px}
-.hint{margin-top:12px;padding:9px 11px;border-radius:9px;font-size:.72rem;
-  background:rgba(212,175,55,.08);border:1px dashed rgba(212,175,55,.38);color:var(--accent2)}
-.hint b{color:#fff}
+<div class="modal" id="guideModal" role="dialog" aria-modal="true">
+  <div class="modal-inner">
+    <button class="modal-close" id="guideModalClose" aria-label="Close">✕</button>
+    <h3 id="guideModalTitle" style="text-align:center;margin-bottom:4px" data-i18n="guide_modal_title">How to book — 5 taps</h3>
+    <p style="text-align:center;font-size:.82rem;margin-bottom:18px" data-i18n="guide_modal_sub">Follow the icons.</p>
+    <div class="modal-steps" id="modalSteps"></div>
+    <a href="#booking" class="btn btn-primary btn-block" id="modalGo" data-i18n="btn_start_booking">Start booking →</a>
+  </div>
+</div>
 
-.ctype{border:0;padding:0;margin:0 0 11px;min-width:0}
-.ctype legend{font-size:.72rem;font-weight:700;color:var(--muted);margin-bottom:6px;padding:0}
-.ctype-opts{display:grid;grid-template-columns:1fr;gap:8px}
-.ctype-opt{position:relative;display:block;margin:0}
-.ctype-opt input{position:absolute;opacity:0;width:0;height:0}
-.ctype-opt span{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
-  cursor:pointer;transition:.18s;font-size:.8rem;font-weight:700;color:var(--muted);background:#07140f}
-.ctype-opt span small{display:block;font-weight:500;font-size:.68rem;color:#6f877b;margin-top:1px}
-.ctype-opt input:checked + span{border-color:var(--accent);background:rgba(212,175,55,.12);color:var(--text);
-  box-shadow:0 0 0 3px rgba(212,175,55,.14)}
-.ctype-opt input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
-
-.account-card{display:none;border-color:rgba(52,211,153,.4);
-  background:linear-gradient(180deg,#0e2c22,#0a1e17);margin-bottom:14px}
-.account-card.show{display:block}
-.acc-top{display:flex;align-items:center;gap:12px;margin-bottom:13px}
-.acc-avatar{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--btn-text);font-weight:900;font-size:1rem}
-.acc-top h3{margin:0;font-size:1.05rem}
-.acc-top p{margin:0;font-size:.76rem}
-.acc-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin-bottom:13px}
-.acc-meta div{background:#07140f;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.acc-meta small{display:block;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;
-  color:var(--muted);font-weight:800;margin-bottom:2px}
-.acc-meta b{font-size:.86rem}
-
-.table-card{padding:0;overflow:hidden;margin-top:14px}
-.table-head{padding:16px 18px 0}
-.table-head h3{font-size:1.05rem;margin-bottom:3px}
-.table-head p{font-size:.78rem;margin:0 0 12px}
-.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{width:100%;border-collapse:collapse;min-width:600px;font-size:.8rem}
-th,td{padding:11px 18px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);
-  font-weight:800;background:#07140f;position:sticky;top:0}
-tbody tr:last-child td{border-bottom:0}
-tbody tr:hover{background:rgba(212,175,55,.05)}
-td:first-child{font-weight:800;color:var(--text);white-space:nowrap}
-.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.66rem;font-weight:800}
-.badge.hi{background:rgba(212,175,55,.2);color:var(--accent2)}
-.badge.mid{background:rgba(52,211,153,.14);color:#7ee2a8}
-.badge.lo{background:rgba(158,179,168,.14);color:var(--muted)}
-
-.marquee{overflow:hidden;position:relative;padding:4px 0;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
-  mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-.marquee-track{display:flex;gap:12px;width:max-content;animation:scrollX 34s linear infinite}
-.marquee:hover .marquee-track,.marquee:focus-within .marquee-track{animation-play-state:paused}
-@keyframes scrollX{to{transform:translateX(-50%)}}
-.rev{width:290px;flex:0 0 auto;background:linear-gradient(180deg,var(--card),var(--bg2));
-  border:1px solid var(--line);border-radius:13px;padding:14px}
-.rev .stars{color:var(--accent);font-size:.8rem;letter-spacing:2px;margin-bottom:5px}
-.rev p{font-size:.8rem;margin:0 0 10px;color:#d6e2db}
-.rev .who{display:flex;align-items:center;gap:8px}
-.rev .av{width:32px;height:32px;border-radius:50%;background:rgba(212,175,55,.16);display:grid;place-items:center;
-  font-weight:800;font-size:.72rem;color:var(--accent2);flex:0 0 auto;border:1px solid rgba(212,175,55,.3)}
-.rev .who b{font-size:.78rem;display:block}
-.rev .who small{font-size:.66rem;color:var(--muted)}
-
-.dyn-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
-.dyn-card{text-align:center;padding:20px 14px;transition:.2s}
-.dyn-card:hover{border-color:var(--accent);transform:translateY(-2px)}
-.dyn-ico{font-size:1.6rem;margin-bottom:6px;line-height:1}
-.dyn-card h3{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
-  font-weight:800;margin:0 0 6px;font-family:inherit}
-.dyn-big{font-size:1.45rem;font-weight:800;color:var(--accent2);margin:0 0 4px;letter-spacing:-.02em;
-  font-family:Georgia,"Times New Roman",serif}
-.dyn-card small{font-size:.72rem;color:var(--muted);font-weight:600;display:block}
-
-.guide-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
-.guide-step{position:relative;text-align:center;padding:22px 14px 18px;
-  border:1px solid var(--line);border-radius:14px;background:var(--card);
-  cursor:pointer;transition:.2s;font-family:inherit;color:var(--text)}
-.guide-step:hover{border-color:var(--accent);background:rgba(212,175,55,.06);transform:translateY(-3px)}
-.guide-step .g-icon{display:grid;place-items:center;width:54px;height:54px;border-radius:14px;
-  background:rgba(212,175,55,.14);border:1px solid rgba(212,175,55,.32);
-  font-size:1.5rem;margin:0 auto 10px}
-.guide-step .g-num{position:absolute;top:10px;left:12px;font-size:.7rem;font-weight:900;
-  color:var(--accent);letter-spacing:.08em}
-.guide-step h3{font-size:.9rem;margin:0 0 4px}
-.guide-step p{font-size:.74rem;margin:0;color:var(--muted)}
-.guide-cta{display:flex;justify-content:center;margin-top:18px}
-
-.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
-  background:rgba(3,10,7,.86);backdrop-filter:blur(8px);padding:18px}
-.modal.show{display:flex}
-.modal-inner{position:relative;width:100%;max-width:440px;max-height:90vh;overflow-y:auto;
-  background:linear-gradient(180deg,#102b21,#081712);
-  border:1px solid rgba(212,175,55,.35);border-radius:16px;padding:24px 20px 20px;
-  box-shadow:0 40px 90px -20px rgba(0,0,0,.95)}
-.modal-close{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:9px;
-  background:#07140f;border:1px solid var(--line);color:var(--muted);cursor:pointer;
-  font-size:.9rem;display:grid;place-items:center;transition:.18s}
-.modal-close:hover{border-color:var(--accent);color:var(--accent2)}
-.modal-steps{display:grid;gap:10px;margin-bottom:18px}
-.modal-step{display:flex;gap:12px;align-items:flex-start;padding:11px 13px;
-  background:#07140f;border:1px solid var(--line);border-radius:11px}
-.modal-step .m-icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
-  flex:0 0 auto;background:rgba(212,175,55,.14);border:1px solid rgba(212,175,55,.32);font-size:1.05rem}
-.modal-step b{font-size:.86rem;display:block;margin-bottom:2px}
-.modal-step p{font-size:.76rem;margin:0;color:var(--muted)}
-
-.faq-grid{display:grid;gap:10px;align-items:start}
-.faq-item{border:1px solid var(--line);border-radius:11px;background:var(--card);overflow:hidden}
-.faq-item summary{cursor:pointer;padding:14px 16px;font-weight:700;font-size:.86rem;list-style:none;
-  display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--text)}
-.faq-item summary::-webkit-details-marker{display:none}
-.faq-item summary::after{content:"+";color:var(--accent);font-size:1.15rem;font-weight:400;line-height:1;flex:0 0 auto}
-.faq-item[open] summary::after{content:"–"}
-.faq-item .faq-body{padding:0 16px 15px;font-size:.8rem;color:var(--muted)}
-
-.cta-band{
-  background:linear-gradient(135deg,rgba(212,175,55,.16),rgba(16,43,33,.82));
-  border:1px solid rgba(212,175,55,.35);border-radius:18px;padding:clamp(24px,3.6vw,42px);text-align:center}
-.cta-band h2{margin-bottom:8px}
-.cta-band p{max-width:480px;margin:0 auto 18px;font-size:.86rem}
-.cta-band .hero-actions{justify-content:center;margin-bottom:0}
-
-footer{border-top:1px solid rgba(212,175,55,.22);padding:34px 0 24px;background:#040c09}
-.foot-grid{display:grid;gap:20px;margin-bottom:20px}
-.foot-grid h5{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2);
-  margin:0 0 10px;font-weight:800}
-.foot-grid a,.foot-grid li{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px}
-.foot-grid a:hover{color:var(--accent2)}
-.foot-grid ul{list-style:none;padding:0;margin:0}
-.foot-bottom{border-top:1px solid var(--line);padding-top:14px;display:flex;
-  justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.74rem;color:var(--muted)}
-
-.sticky-cta{display:none;position:fixed;bottom:0;left:0;right:0;z-index:70;
-  background:rgba(6,17,13,.95);backdrop-filter:blur(14px);border-top:1px solid rgba(212,175,55,.28);
-  padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:8px}
-.sticky-cta .btn{flex:1}
-
-.to-top{position:fixed;right:14px;bottom:16px;z-index:65;width:42px;height:42px;border-radius:11px;
-  cursor:pointer;display:grid;place-items:center;background:var(--card);border:1px solid rgba(212,175,55,.35);
-  color:var(--accent2);opacity:0;pointer-events:none;transition:.22s}
-.to-top.show{opacity:1;pointer-events:auto}
-.to-top:hover{border-color:var(--accent);background:rgba(212,175,55,.15)}
-.to-top svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-
-[data-reveal]{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}
-[data-reveal].in{opacity:1;transform:none}
-
-@media (min-width:560px){
-  .svc-grid{grid-template-columns:1fr 1fr}
-  .time-guide{grid-template-columns:1fr 1fr}
-  .why-grid{grid-template-columns:1fr 1fr}
-  .form-grid{grid-template-columns:1fr 1fr}
-  .ctype-opts{grid-template-columns:1fr 1fr}
-  .foot-grid{grid-template-columns:1fr 1fr}
-}
-@media (min-width:820px){
-  .hero-grid{grid-template-columns:1.1fr .9fr;gap:32px}
-  .stats{grid-template-columns:repeat(4,1fr)}
-  .svc-grid{grid-template-columns:repeat(3,1fr)}
-  .why-grid{grid-template-columns:repeat(4,1fr)}
-  .time-guide{grid-template-columns:repeat(4,1fr)}
-  .booking-grid{grid-template-columns:1.15fr .85fr;gap:18px}
-  .portal-grid{grid-template-columns:1fr 1.25fr;gap:16px}
-  .faq-grid{grid-template-columns:1fr 1fr}
-  .foot-grid{grid-template-columns:1.6fr 1fr 1fr 1fr}
-}
-@media (min-width:1200px){
-  .wrap{width:min(1280px,92vw)}
-  .svc-grid{grid-template-columns:repeat(4,1fr)}
-  .hero-grid{gap:46px}
-}
-@media (orientation:landscape) and (max-height:560px){
-  section{padding:22px 0}
-  .hero{padding:22px 0 18px}
-  .hero-copy h1{font-size:clamp(1.4rem,3.4vw,2rem);margin-bottom:6px}
-  .hero-copy p{font-size:.82rem;margin-bottom:10px}
-  .trust-row{font-size:.68rem}
-  .hero-actions{margin-bottom:10px}
-  .stats{margin-top:16px}
-  .stat{padding:9px 12px}
-  .stat b{font-size:1.05rem}
-  .nav-inner{height:52px}
-  .announce{display:none}
-  .sec-head{margin-bottom:14px}
-  .slot-btn{padding:8px 11px;min-height:40px}
-  .btn{min-height:38px;padding:9px 16px}
-  .sticky-cta{display:none}
-  body{padding-bottom:0}
-  .to-top{bottom:12px}
-}
-
-/* ============ MOBILE NAV FIX ============ */
-@media (max-width:819px){
-  .nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:#06110d}
-  .nav-links{
-    display:none;
-    position:absolute;
-    top:64px;
-    left:0;
-    right:0;
-    flex-direction:column;
-    align-items:stretch;
-    gap:0;
-    background:#0b1f18;
-    border-bottom:1px solid rgba(212,175,55,.35);
-    padding:6px 0;
-    z-index:100;
-    box-shadow:0 24px 48px -10px rgba(0,0,0,.95);
-  }
-  .nav-links.open{display:flex}
-  .nav-links a{
-    padding:15px 20px;
-    border-bottom:1px solid var(--line);
-    display:block;
-    font-size:.92rem;
-    font-weight:600;
-    color:var(--text);
-    cursor:pointer;
-    -webkit-tap-highlight-color:transparent;
-  }
-  .nav-links a:last-child{border-bottom:0}
-  .nav-links a:active{background:rgba(212,175,55,.16);color:var(--accent2)}
-  .nav-toggle{display:block}
-  .nav-cta .btn-ghost{display:none}
-  .sticky-cta{display:flex}
-  body{padding-bottom:64px}
-  .to-top{bottom:76px}
-}
-@media (hover:none){
-  .svc:hover,.feature:hover,.btn-primary:hover{transform:none}
-  .slot-btn:hover{background:#07140f;border-color:var(--line)}
-}
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none !important;transition:none !important}
-  [data-reveal]{opacity:1;transform:none}
-  html{scroll-behavior:auto}
-  .marquee-track{animation:none;width:auto;flex-wrap:wrap}
-  .marquee{-webkit-mask-image:none;mask-image:none}
-}
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
