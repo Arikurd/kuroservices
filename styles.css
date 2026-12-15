@@ -21,7 +21,7 @@
   color-scheme:dark;
 }
 
-/* ============ LIGHT THEME (Luxury Gallery Ivory) ============ */
+/* ============ LIGHT THEME ============ */
 :root[data-theme="light"]{
   --bg:#f6f1e7;
   --bg2:#ede5d5;
@@ -623,7 +623,6 @@ footer{border-top:1px solid var(--line);padding:34px 0 24px;background:var(--foo
   .to-top{bottom:12px}
 }
 
-/* ============ MOBILE NAV FIX ============ */
 @media (max-width:819px){
   .nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
   .nav-links{
