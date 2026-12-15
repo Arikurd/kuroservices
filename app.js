@@ -8,8 +8,39 @@
   const isoDate = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 
+  /* ============ THEME (DARK / LIGHT) ============ */
+  const THEME_KEY = "kuro_theme_v1";
+
+  function getInitialTheme() {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "dark" || saved === "light") return saved;
+    } catch (e) {}
+    return (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme === "light" ? "#f7f2f4" : "#161E2F");
+    const btn = $("#themeToggle");
+    if (btn) btn.setAttribute("aria-label", theme === "light" ? "Switch to dark mode" : "Switch to light mode");
+  }
+
+  let currentTheme = getInitialTheme();
+  applyTheme(currentTheme);
+
+  const themeBtn = $("#themeToggle");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      currentTheme = currentTheme === "dark" ? "light" : "dark";
+      applyTheme(currentTheme);
+      try { localStorage.setItem(THEME_KEY, currentTheme); } catch (e) {}
+    });
+  }
+
   /* ============ LANGUAGE ============ */
-  let currentLang = CFG.language.default || 'en';
+  let currentLang = CFG.language.default || "en";
 
   function t(key, fallback) {
     const T = CFG.translations[currentLang] || {};
@@ -20,17 +51,17 @@
   }
 
   function pick(obj) {
-    if (obj === null || obj === undefined) return '';
-    if (typeof obj === 'string') return obj;
-    return obj[currentLang] || obj.en || '';
+    if (obj === null || obj === undefined) return "";
+    if (typeof obj === "string") return obj;
+    return obj[currentLang] || obj.en || "";
   }
 
   function applyLanguage(code) {
     currentLang = code;
-    const meta = CFG.language.available.find(l => l.code === code) || { dir: 'ltr' };
+    const meta = CFG.language.available.find(l => l.code === code) || { dir: "ltr" };
     document.documentElement.lang = code;
-    document.documentElement.dir = meta.dir || 'ltr';
-    $$('[data-i18n]').forEach(el => {
+    document.documentElement.dir = meta.dir || "ltr";
+    $$("[data-i18n]").forEach(el => {
       const val = t(el.dataset.i18n);
       if (val !== undefined) el.textContent = val;
     });
@@ -41,39 +72,33 @@
   const langModal = $("#langModal");
   const langGrid  = $("#langGrid");
 
-  function buildLangGrid() {
+  if (langModal && langGrid) {
     langGrid.innerHTML = CFG.language.available.map(l =>
       '<button class="lang-card" data-lang="' + l.code + '">' +
         '<span class="lang-flag">' + l.flag + '</span>' +
         '<div><b>' + esc(l.native) + '</b><small>' + esc(l.name) + '</small></div>' +
       '</button>'
     ).join("");
-  }
-  buildLangGrid();
 
-  langGrid.addEventListener("click", e => {
-    const card = e.target.closest(".lang-card");
-    if (!card) return;
-    try { localStorage.setItem("kuro_lang_v1", card.dataset.lang); } catch (err) {}
-    applyLanguage(card.dataset.lang);
-    hideLangModal();
-  });
+    langGrid.addEventListener("click", e => {
+      const card = e.target.closest(".lang-card");
+      if (!card) return;
+      try { localStorage.setItem("kuro_lang_v1", card.dataset.lang); } catch (err) {}
+      applyLanguage(card.dataset.lang);
+      hideLangModal();
+    });
 
-  function showLangModal() {
-    langModal.classList.add("show");
-    document.body.style.overflow = "hidden";
-  }
-  function hideLangModal() {
-    langModal.classList.remove("show");
-    document.body.style.overflow = "";
-  }
-  $("#langIcon").addEventListener("click", showLangModal);
-
-  /* ============ THEME ============ */
-  if (CFG.theme) {
-    const root = document.documentElement;
-    if (CFG.theme.accent)  root.style.setProperty("--accent", CFG.theme.accent);
-    if (CFG.theme.accent2) root.style.setProperty("--accent2", CFG.theme.accent2);
+    function showLangModal() {
+      langModal.classList.add("show");
+      document.body.style.overflow = "hidden";
+    }
+    function hideLangModal() {
+      langModal.classList.remove("show");
+      document.body.style.overflow = "";
+    }
+    $("#langIcon").addEventListener("click", showLangModal);
+    window.__showLangModal = showLangModal;
+    window.__hideLangModal = hideLangModal;
   }
 
   /* ============ BUSINESS ============ */
@@ -90,7 +115,10 @@
 
   /* ============ CUSTOMER STORAGE ============ */
   const STORE = "kuro_customers_v1", SESSION = "kuro_session_v1";
-  function getCustomers() { try { const r = JSON.parse(localStorage.getItem(STORE)); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function getCustomers() {
+    try { const r = JSON.parse(localStorage.getItem(STORE)); return Array.isArray(r) ? r : []; }
+    catch (e) { return []; }
+  }
   function saveCustomers(l) { localStorage.setItem(STORE, JSON.stringify(l)); }
   function nextId() { return "KURO-" + String(getCustomers().length + 1).padStart(4, "0"); }
 
@@ -115,7 +143,7 @@
   function renderHero() {
     $("#heroTitle").innerHTML = biz.tagline.replace(/(booked online, 24\/7)/, "<em>$1</em>");
     $("#trustRow").innerHTML = [
-      t('hero_trust_1'), t('hero_trust_2'), t('hero_trust_3'), t('hero_trust_4')
+      t("hero_trust_1"), t("hero_trust_2"), t("hero_trust_3"), t("hero_trust_4")
     ].map(x => "<span>" + esc(x) + "</span>").join("");
   }
 
@@ -212,10 +240,12 @@
         "<p>" + esc(pick(g.desc)) + "</p>" +
       "</button>"
     ).join("");
+
     $$(".guide-step").forEach(btn => btn.addEventListener("click", () => {
       const i = Number(btn.dataset.step);
       if (CFG.guide[i]) openGuideModal(i);
     }));
+
     $("#modalSteps").innerHTML = CFG.guide.map(g =>
       '<div class="modal-step"><span class="m-icon">' + esc(g.icon) + "</span>" +
       '<div><b>' + esc(g.step) + ". " + esc(pick(g.title)) + "</b><p>" + esc(pick(g.desc)) + "</p></div></div>"
@@ -237,17 +267,19 @@
     const current = $("#bService").value;
     $("#bService").innerHTML = CFG.services.map(s =>
       '<option value="' + esc(s.id) + '">' + esc(pick(s.name)) + "</option>"
-    ).join("") + '<option value="other">' + esc(t('form_service')) + '</option>';
+    ).join("") + '<option value="other">' + esc(t("form_service")) + '</option>';
     if (current) $("#bService").value = current;
   }
 
   function renderTimeSelect() {
     const current = $("#bTime").value;
     const sel = $("#bTime");
-    sel.innerHTML = '<option value="">' + t('form_any_time') + '</option>';
+    sel.innerHTML = '<option value="">' + t("form_any_time") + '</option>';
     for (let h = 8; h <= 17; h++) ["00","30"].forEach(m => {
       if (h === 17 && m === "30") return;
-      const opt = document.createElement("option"); opt.value = h + ":" + m; opt.textContent = pad(h) + ":" + m;
+      const opt = document.createElement("option");
+      opt.value = h + ":" + m;
+      opt.textContent = pad(h) + ":" + m;
       sel.appendChild(opt);
     });
     if (current) sel.value = current;
@@ -259,16 +291,16 @@
     const hour = now.getHours() + now.getMinutes() / 60;
     const today = HOURS[dow];
     if (today && hour >= today[0] && hour < today[1]) {
-      return { open: true, text: t('dyn_open') + " — " + pad(today[1]) + ":00" };
+      return { open: true, text: t("dyn_open") + " — " + pad(today[1]) + ":00" };
     }
     for (let i = 0; i < 8; i++) {
       const d = (dow + i) % 7, h = HOURS[d];
       if (!h) continue;
       if (i === 0 && hour >= h[1]) continue;
       const label = i === 0 ? "today" : (i === 1 ? "tomorrow" : DAY_NAMES[d]);
-      return { open: false, text: t('dyn_closed') + " — " + pad(h[0]) + ":00" };
+      return { open: false, text: t("dyn_closed") + " — " + pad(h[0]) + ":00" };
     }
-    return { open: false, text: t('dyn_closed') };
+    return { open: false, text: t("dyn_closed") };
   }
 
   function renderStatus() {
@@ -285,9 +317,16 @@
       const hours = HOURS[date.getDay()]; if (!hours) continue;
       for (const t2 of CFG.slotTimes) {
         const [h, m] = t2.split(":").map(Number);
-        if (d === 0) { const minsNow = now.getHours()*60 + now.getMinutes(); if (h*60+m <= minsNow+45) continue; }
+        if (d === 0) {
+          const minsNow = now.getHours() * 60 + now.getMinutes();
+          if (h * 60 + m <= minsNow + 45) continue;
+        }
         if (h < hours[0] || h + 1 > hours[1]) continue;
-        out.push({ iso: isoDate(date), time: t2, dayLabel: d === 0 ? "Today" : (d === 1 ? "Tomorrow" : DAY_NAMES[date.getDay()]) });
+        out.push({
+          iso: isoDate(date),
+          time: t2,
+          dayLabel: d === 0 ? "Today" : (d === 1 ? "Tomorrow" : DAY_NAMES[date.getDay()])
+        });
         if (out.length >= 3) break;
       }
     }
@@ -298,10 +337,10 @@
     const list = $("#slotList"), slotsLeft = $("#slotsLeft"), slots = buildSlots();
     list.innerHTML = "";
     if (!slots.length) {
-      list.innerHTML = '<p style="font-size:.8rem;color:var(--muted);margin:0">' + t('panel_call_us') + '</p>';
-      slotsLeft.textContent = t('panel_call_us'); return;
+      list.innerHTML = '<p style="font-size:.8rem;color:var(--muted);margin:0">' + t("panel_call_us") + '</p>';
+      slotsLeft.textContent = t("panel_call_us"); return;
     }
-    slotsLeft.textContent = slots.length + " " + t('panel_open');
+    slotsLeft.textContent = slots.length + " " + t("panel_open");
     slots.forEach(s => {
       const btn = document.createElement("button");
       btn.type = "button"; btn.className = "slot-btn";
@@ -329,9 +368,13 @@
 
   /* ============ ALERTS ============ */
   function showAlert(el, msg, type) {
-    if (!el) return; el.textContent = msg; el.className = "alert show " + (type === "err" ? "err" : "ok");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "alert show " + (type === "err" ? "err" : "ok");
   }
-  function hideAlert(el) { if (el) el.className = "alert " + (el.classList.contains("err") ? "err" : "ok"); }
+  function hideAlert(el) {
+    if (el) el.className = "alert " + (el.classList.contains("err") ? "err" : "ok");
+  }
 
   /* ============ BOOKING ============ */
   $("#bookingForm").addEventListener("submit", e => {
@@ -355,7 +398,7 @@
   $("#bDate").min = isoDate(new Date());
 
   /* ============ PORTAL ============ */
-  $("#demoHint").innerHTML = "<b>" + t('portal_demo') + "</b> " + esc(CFG.demoAccount.email) + " / " + esc(CFG.demoAccount.password);
+  $("#demoHint").innerHTML = "<b>" + t("portal_demo") + "</b> " + esc(CFG.demoAccount.email) + " / " + esc(CFG.demoAccount.password);
 
   function typeBadgeClass(typeLabel) {
     const m = CFG.customerTypes.find(c => pick(c.value) === typeLabel || c.value.en === typeLabel);
@@ -367,7 +410,8 @@
     if (session && session.id) {
       accountCard.classList.add("show"); portalGrid.style.display = "none";
       $("#accAvatar").textContent = session.name.split(" ").map(w => w[0]).slice(0,2).join("").toUpperCase();
-      $("#accName").textContent = session.name; $("#accEmail").textContent = session.email;
+      $("#accName").textContent = session.name;
+      $("#accEmail").textContent = session.email;
       $("#accId").textContent = session.id;
       $("#accType").innerHTML = '<span class="badge ' + typeBadgeClass(session.type) + '">' + esc(session.type) + "</span>";
       $("#accVehicle").textContent = session.vehicle || "—";
@@ -375,7 +419,7 @@
       navPortalBtn.textContent = "My Account";
     } else {
       accountCard.classList.remove("show"); portalGrid.style.display = "";
-      navPortalBtn.textContent = t('btn_signin');
+      navPortalBtn.textContent = t("btn_signin");
     }
   }
 
@@ -385,7 +429,8 @@
     const name = $("#rName").value.trim(), phone = $("#rPhone").value.trim(),
           email = $("#rEmail").value.trim().toLowerCase(), vehicle = $("#rVehicle").value.trim(),
           pass = $("#rPass").value;
-    const typeEl = $('input[name="ctype"]:checked'); const type = typeEl ? typeEl.value : pick(CFG.customerTypes[0].value);
+    const typeEl = $('input[name="ctype"]:checked');
+    const type = typeEl ? typeEl.value : pick(CFG.customerTypes[0].value);
     if (!name) return showAlert(regErr, "Please enter your full name.", "err");
     if (!phone) return showAlert(regErr, "Please enter a phone number.", "err");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAlert(regErr, "Please enter a valid email.", "err");
@@ -400,7 +445,8 @@
   });
 
   $("#loginForm").addEventListener("submit", e => {
-    e.preventDefault(); const loginErr = $("#loginErr"); hideAlert(loginErr);
+    e.preventDefault();
+    const loginErr = $("#loginErr"); hideAlert(loginErr);
     const email = $("#lEmail").value.trim().toLowerCase(), pass = $("#lPass").value;
     if (!email || !pass) return showAlert(loginErr, "Enter email and password.", "err");
     const c = getCustomers().find(x => x.email === email && x.pass === pass);
@@ -420,7 +466,7 @@
     $("#dynClock").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes());
     $("#dynDate").textContent = now.toLocaleDateString(undefined, { weekday:"long", day:"numeric", month:"short" });
     const st = getStatus(now);
-    $("#dynStatus").textContent = st.open ? t('dyn_open') : t('dyn_closed');
+    $("#dynStatus").textContent = st.open ? t("dyn_open") : t("dyn_closed");
     $("#dynStatusIco").textContent = st.open ? "🟢" : "🔴";
     $("#dynNext").textContent = st.text;
     const done = Math.min(24, 4 + Math.floor((now.getHours() - 8) * 2));
@@ -428,15 +474,15 @@
     let wait = 15;
     if (now.getHours() >= 11 && now.getHours() <= 14) wait = 35;
     if (now.getHours() >= 15) wait = 20;
-    $("#dynWait").textContent = st.open ? "~" + wait + " min" : t('dyn_closed');
-    $("#dynWaitNote").textContent = st.open ? t('est_live') : t('dyn_closed');
+    $("#dynWait").textContent = st.open ? "~" + wait + " min" : t("dyn_closed");
+    $("#dynWaitNote").textContent = st.open ? t("est_live") : t("dyn_closed");
     const slots = buildSlots();
     if (slots.length) {
       $("#dynSlot").textContent = slots[0].dayLabel + " " + slots[0].time;
-      $("#dynSlotNote").textContent = t('panel_open');
+      $("#dynSlotNote").textContent = t("panel_open");
     } else {
-      $("#dynSlot").textContent = t('panel_call_us');
-      $("#dynSlotNote").textContent = t('dyn_closed');
+      $("#dynSlot").textContent = t("panel_call_us");
+      $("#dynSlotNote").textContent = t("dyn_closed");
     }
     $("#dynOpenDays").textContent = Object.values(HOURS).filter(Boolean).length;
   }
@@ -444,8 +490,8 @@
   function updateLiveBar() {
     const st = getStatus(new Date());
     $("#liveText").textContent = st.open
-      ? "🟢 " + t('live_open') + " · " + CFG.services.length + " " + t('live_services')
-      : "🔴 " + t('live_closed') + " · " + st.text;
+      ? "🟢 " + t("live_open") + " · " + CFG.services.length + " " + t("live_services")
+      : "🔴 " + t("live_closed") + " · " + st.text;
   }
 
   /* ============ GUIDE MODAL ============ */
@@ -469,16 +515,18 @@
   $("#modalGo").addEventListener("click", closeGuideModal);
 
   /* ============ PROGRESS + NAV + TOP ============ */
-  const progress = $("#progress"); let raf = false;
+  const progress = $("#progress");
+  let raf = false;
   window.addEventListener("scroll", () => {
     if (raf) return; raf = true;
     requestAnimationFrame(() => {
       const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
-      progress.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%"; raf = false;
+      progress.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%";
+      raf = false;
     });
   }, { passive: true });
 
-  /* ============ MOBILE NAV (FIXED) ============ */
+  /* ============ MOBILE NAV ============ */
   const navToggle = $("#navToggle"), navLinks = $("#navLinks");
   navToggle.addEventListener("click", e => {
     e.stopPropagation();
@@ -486,7 +534,8 @@
     navToggle.setAttribute("aria-expanded", String(open));
   });
   $$("#navLinks a").forEach(a => a.addEventListener("click", () => {
-    navLinks.classList.remove("open"); navToggle.setAttribute("aria-expanded", "false");
+    navLinks.classList.remove("open");
+    navToggle.setAttribute("aria-expanded", "false");
   }));
   document.addEventListener("click", e => {
     if (!navLinks.classList.contains("open")) return;
@@ -546,8 +595,8 @@
   if (savedLang && CFG.language.available.some(l => l.code === savedLang)) {
     applyLanguage(savedLang);
   } else {
-    applyLanguage(CFG.language.default || 'en');
-    showLangModal();
+    applyLanguage(CFG.language.default || "en");
+    if (window.__showLangModal) window.__showLangModal();
   }
 
   /* ============ PERIODIC ============ */
@@ -560,15 +609,11 @@
   /* ============ DYNAMIC CAR BACKGROUND ============ */
   const carSlides = $$(".car-bg-slide");
   let carIndex = 0;
-
   function showCar(i) {
     if (!carSlides.length) return;
     carIndex = (i + carSlides.length) % carSlides.length;
-    carSlides.forEach((s, idx) => {
-      s.classList.toggle("active", idx === carIndex);
-    });
+    carSlides.forEach((s, idx) => s.classList.toggle("active", idx === carIndex));
   }
-
   if (carSlides.length) {
     setInterval(() => showCar(carIndex + 1), 5000);
     const sectionToCar = [
