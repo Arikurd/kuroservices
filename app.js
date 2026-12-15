@@ -8,6 +8,34 @@
   const isoDate = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 
+  /* ============ DARK / LIGHT THEME ============ */
+  const THEME_KEY = "kuro_theme_v1";
+
+  function applyTheme(theme) {
+    const t = theme === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", t === "light" ? "#f6f1e7" : "#000000");
+    const btn = $("#themeToggle");
+    if (btn) btn.setAttribute("aria-label", t === "light" ? "Switch to dark mode" : "Switch to light mode");
+  }
+
+  let currentTheme = "dark";
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "light" || saved === "dark") currentTheme = saved;
+  } catch (e) {}
+  applyTheme(currentTheme);
+
+  const themeBtn = $("#themeToggle");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      currentTheme = currentTheme === "dark" ? "light" : "dark";
+      applyTheme(currentTheme);
+      try { localStorage.setItem(THEME_KEY, currentTheme); } catch (e) {}
+    });
+  }
+
   /* ============ LANGUAGE ============ */
   let currentLang = CFG.language.default || 'en';
 
@@ -68,13 +96,6 @@
     document.body.style.overflow = "";
   }
   $("#langIcon").addEventListener("click", showLangModal);
-
-  /* ============ THEME ============ */
-  if (CFG.theme) {
-    const root = document.documentElement;
-    if (CFG.theme.accent)  root.style.setProperty("--accent", CFG.theme.accent);
-    if (CFG.theme.accent2) root.style.setProperty("--accent2", CFG.theme.accent2);
-  }
 
   /* ============ BUSINESS ============ */
   const biz = CFG.business;
@@ -421,7 +442,7 @@
     $("#dynDate").textContent = now.toLocaleDateString(undefined, { weekday:"long", day:"numeric", month:"short" });
     const st = getStatus(now);
     $("#dynStatus").textContent = st.open ? t('dyn_open') : t('dyn_closed');
-    $("#dynStatusIco").textContent = st.open ? "🟢" : "🔴";
+    $("#dynStatusIco").textContent = st.open ? "✦" : "○";
     $("#dynNext").textContent = st.text;
     const done = Math.min(24, 4 + Math.floor((now.getHours() - 8) * 2));
     $("#dynDone").textContent = st.open ? done : 0;
@@ -444,8 +465,8 @@
   function updateLiveBar() {
     const st = getStatus(new Date());
     $("#liveText").textContent = st.open
-      ? "🟢 " + t('live_open') + " · " + CFG.services.length + " " + t('live_services')
-      : "🔴 " + t('live_closed') + " · " + st.text;
+      ? "✦ " + t('live_open') + " · " + CFG.services.length + " " + t('live_services')
+      : "○ " + t('live_closed') + " · " + st.text;
   }
 
   /* ============ GUIDE MODAL ============ */
