@@ -14,10 +14,10 @@ window.KURO_CONFIG = {
     tagline: "Your car fixed right — booked online, 24/7.",
     phone: "+1 555 010 2030",
     phoneRaw: "+15550102030",
-    email: "ari@kuroservice.com",
+    email: "hello@kuroservice.com",
     address: "Unit 4, 128 Chawg Road",
     city: "halabja, bawakochak 4021",
-    mapQuery: "128 Chawg Road Halabja",
+    mapQuery: "128 Harrow Road Midtown",
     warranty: "12 months / 12,000 miles",
     announce: "🔧 Free diagnostic scan with any online booking this month",
     announceLink: "#booking",
@@ -26,7 +26,7 @@ window.KURO_CONFIG = {
 
   hours: { 0:null, 1:[8,18], 2:[8,18], 3:[8,18], 4:[8,18], 5:[8,18], 6:[9,14] },
 
-  theme: { accent:"#FFA586", accent2:"#B51A2B" },
+  theme: { accent:"#ff6a1a", accent2:"#ffa14d" },
 
   stats: [
     { value:4.9, decimals:1, suffix:"★", label:"Average rating" },
@@ -91,7 +91,7 @@ window.KURO_CONFIG = {
   faq: [
     { q:{en:"How long will my car be in the shop?",ku:"ئۆتۆمبێلەکەم چەند کاتێک لە دوکان دەبێت؟",ar:"كم من الوقت ستبقى سيارتي في الورشة؟"}, a:"Oil change 30–45 min · brakes 1–2 hrs · AC 45–90 min · timing belt 4–8 hrs. Every service card shows its estimate, and we confirm it when you book.", open:true },
     { q:{en:"What are your opening hours?",ku:"کاتژمێرەکانی کراوەیی چەندە؟",ar:"ما هي ساعات العمل؟"}, a:"Mon–Fri 8:00–18:00, Sat 9:00–14:00, closed Sunday. Online booking works 24/7 — we confirm during opening hours." },
-    { q:{en:"Where are you located?",ku:"شوێنی ئێوە لە کوێیە؟",ar:"أين يقع مقركم؟"}, a:"Unit 4, 128 Chawg Road, Halabja, Bawakochak 4021." },
+    { q:{en:"Where are you located?",ku:"شوێنی ئێوە لە کوێیە؟",ar:"أين يقع مقركم؟"}, a:"Unit 4, 128 Harrow Road, Midtown. Free customer parking on site, 6 min from Midtown rail station." },
     { q:{en:"Do you give a quote before starting work?",ku:"پێش دەستپێکردنی کار نرخ دەدەن؟",ar:"هل تعطون عرض سعر قبل بدء العمل؟"}, a:"Always. Written quote with parts and labour broken out, plus a time estimate. We never start until you approve." },
     { q:{en:"Is your work guaranteed?",ku:"کاری ئێوە گەرەنتی کراوە؟",ar:"هل عملكم مضمون؟"}, a:"Yes — 12 months or 12,000 miles on parts and labour, whichever comes first." },
     { q:{en:"Can I wait while you work on my car?",ku:"دەتوانم چاوەڕوان بم کاتێک ئۆتۆمبێلەکەم چاک دەکەن؟",ar:"هل يمكنني الانتظار أثناء العمل على سيارتي؟"}, a:"For short jobs yes — waiting lounge with free Wi‑Fi. Over two hours, drop off or ask about a courtesy car." },
