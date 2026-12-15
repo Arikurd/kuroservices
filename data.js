@@ -26,7 +26,7 @@ window.KURO_CONFIG = {
 
   hours: { 0:null, 1:[8,18], 2:[8,18], 3:[8,18], 4:[8,18], 5:[8,18], 6:[9,14] },
 
-  theme: { accent:"#ff6a1a", accent2:"#ffa14d" },
+  theme: { accent:"#E5D7C4", accent2:"#E5D7C4" },
 
   stats: [
     { value:4.9, decimals:1, suffix:"★", label:"Average rating" },
