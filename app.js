@@ -99,15 +99,25 @@
 
   /* ============ BUSINESS ============ */
   const biz = CFG.business;
-  if (biz.announce) {
-    $("#announce").innerHTML = esc(biz.announce) + ' — <a href="' + biz.announceLink + '">' + esc(biz.announceCta) + '</a>';
-  } else {
-    $("#announce").style.display = "none";
+  function renderAnnounce() {
+    if (biz.announce) {
+      $("#announce").innerHTML = esc(pick(biz.announce)) + ' — <a href="' + biz.announceLink + '">' + esc(pick(biz.announceCta)) + '</a>';
+    } else {
+      $("#announce").style.display = "none";
+    }
   }
 
   /* ============ HOURS ============ */
   const HOURS = CFG.hours;
-  const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const DAY_NAMES = {
+    en: ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+    ku: ["یەکشەممە","دووشەممە","سێشەممە","چوارشەممە","پێنجشەممە","هەینی","شەممە"],
+    ar: ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"]
+  };
+  function dayName(d) {
+    const arr = DAY_NAMES[currentLang] || DAY_NAMES.en;
+    return arr[d];
+  }
 
   /* ============ CUSTOMER STORAGE ============ */
   const STORE = "kuro_customers_v1", SESSION = "kuro_session_v1";
@@ -134,7 +144,8 @@
 
   /* ============ RENDER ============ */
   function renderHero() {
-    $("#heroTitle").innerHTML = biz.tagline.replace(/(booked online, 24\/7)/, "<em>$1</em>");
+    const title = pick(biz.heroTitle || biz.tagline);
+    $("#heroTitle").innerHTML = esc(title).replace(/(booked online, 24\/7|حجزی ئۆنلاین ٢٤\/٧|الحجز عبر الإنترنت 24\/7)/, "<em>$1</em>");
     $("#trustRow").innerHTML = [
       t('hero_trust_1'), t('hero_trust_2'), t('hero_trust_3'), t('hero_trust_4')
     ].map(x => "<span>" + esc(x) + "</span>").join("");
@@ -142,8 +153,9 @@
 
   function renderStats() {
     $("#statsRow").innerHTML = CFG.stats.map(s => {
-      if (typeof s.value === "string") return '<div class="stat"><b>' + esc(s.value) + '</b><span>' + esc(s.label) + "</span></div>";
-      return '<div class="stat"><b data-count="' + s.value + '" data-dec="' + (s.decimals || 0) + '" data-suffix="' + esc(s.suffix || "") + '">0</b><span>' + esc(s.label) + "</span></div>";
+      const lbl = pick(s.label);
+      if (typeof s.value === "string") return '<div class="stat"><b>' + esc(s.value) + '</b><span>' + esc(lbl) + "</span></div>";
+      return '<div class="stat"><b data-count="' + s.value + '" data-dec="' + (s.decimals || 0) + '" data-suffix="' + esc(s.suffix || "") + '">0</b><span>' + esc(lbl) + "</span></div>";
     }).join("");
     $$("[data-count]").forEach(el => {
       const target = parseFloat(el.dataset.count);
@@ -202,7 +214,7 @@
       "<span>" + esc(pick(t2.value)) + "<small>" + esc(pick(t2.short)) + "</small></span></label>"
     ).join("");
     $("#ctypeTableBody").innerHTML = CFG.customerTypes.map(t2 =>
-      "<tr><td>" + esc(pick(t2.value)) + "</td><td>" + esc(pick(t2.short)) + "</td><td>" + esc(t2.benefits) + "</td>" +
+      "<tr><td>" + esc(pick(t2.value)) + "</td><td>" + esc(pick(t2.short)) + "</td><td>" + esc(pick(t2.benefits)) + "</td>" +
       '<td><span class="badge ' + esc(t2.level) + '">' + esc(pick(t2.priority)) + "</span></td></tr>"
     ).join("");
   }
@@ -210,15 +222,15 @@
   function renderFaq() {
     $("#faqGrid").innerHTML = CFG.faq.map(f =>
       '<details class="faq-item"' + (f.open ? " open" : "") + '><summary>' + esc(pick(f.q)) + "</summary>" +
-      '<div class="faq-body">' + esc(f.a) + "</div></details>"
+      '<div class="faq-body">' + esc(pick(f.a)) + "</div></details>"
     ).join("");
   }
 
   function renderReviews() {
     function reviewCard(r) {
-      return '<article class="rev"><div class="stars">★★★★★</div><p>' + esc(r.text) +
+      return '<article class="rev"><div class="stars">★★★★★</div><p>' + esc(pick(r.text)) +
         '</p><div class="who"><span class="av">' + esc(r.initials) + '</span><div><b>' + esc(r.name) +
-        '</b><small>' + esc(r.type) + "</small></div></div></article>";
+        '</b><small>' + esc(pick(r.type)) + "</small></div></div></article>";
     }
     const oneSet = CFG.reviews.map(reviewCard).join("");
     $("#marqueeTrack").innerHTML = oneSet + oneSet;
@@ -286,8 +298,8 @@
       const d = (dow + i) % 7, h = HOURS[d];
       if (!h) continue;
       if (i === 0 && hour >= h[1]) continue;
-      const label = i === 0 ? "today" : (i === 1 ? "tomorrow" : DAY_NAMES[d]);
-      return { open: false, text: t('dyn_closed') + " — " + pad(h[0]) + ":00" };
+      const label = i === 0 ? t('today') : (i === 1 ? t('tomorrow') : dayName(d));
+      return { open: false, text: t('dyn_closed') + " — " + label + " " + pad(h[0]) + ":00" };
     }
     return { open: false, text: t('dyn_closed') };
   }
@@ -308,7 +320,11 @@
         const [h, m] = t2.split(":").map(Number);
         if (d === 0) { const minsNow = now.getHours()*60 + now.getMinutes(); if (h*60+m <= minsNow+45) continue; }
         if (h < hours[0] || h + 1 > hours[1]) continue;
-        out.push({ iso: isoDate(date), time: t2, dayLabel: d === 0 ? "Today" : (d === 1 ? "Tomorrow" : DAY_NAMES[date.getDay()]) });
+        out.push({
+          iso: isoDate(date),
+          time: t2,
+          dayLabel: d === 0 ? t('day_today') : (d === 1 ? t('day_tomorrow') : dayName(date.getDay()))
+        });
         if (out.length >= 3) break;
       }
     }
@@ -326,7 +342,7 @@
     slots.forEach(s => {
       const btn = document.createElement("button");
       btn.type = "button"; btn.className = "slot-btn";
-      btn.innerHTML = '<span class="day">' + s.dayLabel + '</span><span>' + s.time + '</span><span class="go">Select →</span>';
+      btn.innerHTML = '<span class="day">' + esc(s.dayLabel) + '</span><span>' + esc(s.time) + '</span><span class="go">' + esc(t('btn_book')) + ' →</span>';
       btn.addEventListener("click", () => {
         $("#bDate").value = s.iso; $("#bTime").value = s.time;
         document.getElementById("booking").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -362,12 +378,12 @@
     const phone = $("#bPhone").value.trim();
     const email = $("#bEmail").value.trim();
     const urgent = $("#bUrgent").value === "yes";
-    if (!name) return showAlert(ok, "Please enter your name.", "err");
-    if (!phone) return showAlert(ok, "Please enter a phone number.", "err");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAlert(ok, "Please enter a valid email.", "err");
+    if (!name) return showAlert(ok, t('err_name'), "err");
+    if (!phone) return showAlert(ok, t('err_phone'), "err");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAlert(ok, t('err_email'), "err");
     const ref = "KR-" + Math.random().toString(36).slice(2, 7).toUpperCase();
     const s = byId[$("#bService").value] || byId.other;
-    showAlert(ok, "Request received! " + ref + " · " + pick(s.name) + " · " + s.time + " · " + s.price, "ok");
+    showAlert(ok, t('ok_booking') + " " + ref + " · " + pick(s.name) + " · " + s.time + " · " + s.price, "ok");
     $("#bookingForm").reset();
     updateEstimate();
     ok.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -393,7 +409,7 @@
       $("#accType").innerHTML = '<span class="badge ' + typeBadgeClass(session.type) + '">' + esc(session.type) + "</span>";
       $("#accVehicle").textContent = session.vehicle || "—";
       $("#accSince").textContent = new Date(session.since).toLocaleDateString(undefined, { year:"numeric", month:"short" });
-      navPortalBtn.textContent = "My Account";
+      navPortalBtn.textContent = t('btn_my_account');
     } else {
       accountCard.classList.remove("show"); portalGrid.style.display = "";
       navPortalBtn.textContent = t('btn_signin');
@@ -407,15 +423,15 @@
           email = $("#rEmail").value.trim().toLowerCase(), vehicle = $("#rVehicle").value.trim(),
           pass = $("#rPass").value;
     const typeEl = $('input[name="ctype"]:checked'); const type = typeEl ? typeEl.value : pick(CFG.customerTypes[0].value);
-    if (!name) return showAlert(regErr, "Please enter your full name.", "err");
-    if (!phone) return showAlert(regErr, "Please enter a phone number.", "err");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAlert(regErr, "Please enter a valid email.", "err");
-    if (pass.length < 6) return showAlert(regErr, "Password must be at least 6 characters.", "err");
+    if (!name) return showAlert(regErr, t('err_fullname'), "err");
+    if (!phone) return showAlert(regErr, t('err_phone'), "err");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAlert(regErr, t('err_email'), "err");
+    if (pass.length < 6) return showAlert(regErr, t('err_pass'), "err");
     const customers = getCustomers();
-    if (customers.some(c => c.email === email)) return showAlert(regErr, "Email already exists.", "err");
+    if (customers.some(c => c.email === email)) return showAlert(regErr, t('err_exists'), "err");
     const customer = { id: nextId(), name, email, phone, type, vehicle: vehicle || "—", pass, since: new Date().toISOString() };
     customers.push(customer); saveCustomers(customers);
-    showAlert(regOk, "Account created!", "ok");
+    showAlert(regOk, t('ok_account'), "ok");
     localStorage.setItem(SESSION, JSON.stringify({ id:customer.id, name:customer.name, email:customer.email, type:customer.type, vehicle:customer.vehicle, since:customer.since }));
     e.target.reset(); setTimeout(renderSession, 650);
   });
@@ -423,9 +439,9 @@
   $("#loginForm").addEventListener("submit", e => {
     e.preventDefault(); const loginErr = $("#loginErr"); hideAlert(loginErr);
     const email = $("#lEmail").value.trim().toLowerCase(), pass = $("#lPass").value;
-    if (!email || !pass) return showAlert(loginErr, "Enter email and password.", "err");
+    if (!email || !pass) return showAlert(loginErr, t('err_login'), "err");
     const c = getCustomers().find(x => x.email === email && x.pass === pass);
-    if (!c) return showAlert(loginErr, "Incorrect credentials. Try demo.", "err");
+    if (!c) return showAlert(loginErr, t('err_creds'), "err");
     localStorage.setItem(SESSION, JSON.stringify({ id:c.id, name:c.name, email:c.email, type:c.type, vehicle:c.vehicle, since:c.since }));
     e.target.reset(); renderSession();
   });
@@ -439,7 +455,7 @@
   function updateDynamic() {
     const now = new Date();
     $("#dynClock").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes());
-    $("#dynDate").textContent = now.toLocaleDateString(undefined, { weekday:"long", day:"numeric", month:"short" });
+    $("#dynDate").textContent = now.toLocaleDateString(currentLang === 'en' ? 'en-GB' : (currentLang === 'ku' ? 'ckb-IQ' : 'ar-IQ'), { weekday:"long", day:"numeric", month:"short" });
     const st = getStatus(now);
     $("#dynStatus").textContent = st.open ? t('dyn_open') : t('dyn_closed');
     $("#dynStatusIco").textContent = st.open ? "✦" : "○";
@@ -538,6 +554,7 @@
 
   /* ============ MASTER RENDER ============ */
   function renderAll() {
+    renderAnnounce();
     renderHero();
     renderStats();
     renderServices();
