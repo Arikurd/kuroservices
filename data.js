@@ -13,12 +13,12 @@ window.KURO_CONFIG = {
     name: "KURO Service",
     tagline: {
       en: "Your car fixed right — booked online, 24/7.",
-      ku: "ئۆتۆمبێلەکەت بە دروستی چاک دەکرێت — حجزی ئۆنلاین ٢٤/٧.",
+      ku: "ئۆتۆمبێلەکەت بە دروستی چاک دەکرێت — تۆمارکردنی ئۆنلاین ٢٤/٧.",
       ar: "سيارتك تُصلح بشكل صحيح — الحجز عبر الإنترنت 24/7."
     },
     heroTitle: {
       en: "Your car fixed right — booked online, 24/7.",
-      ku: "ئۆتۆمبێلەکەت بە دروستی چاک دەکرێت — حجزی ئۆنلاین ٢٤/٧.",
+       ku: "ئۆتۆمبێلەکەت بە دروستی چاک دەکرێت — تۆمارکردنی ئۆنلاین ٢٤/٧.",
       ar: "سيارتك تُصلح بشكل صحيح — الحجز عبر الإنترنت 24/7."
     },
     phone: "+1 555 010 2030",
@@ -34,7 +34,7 @@ window.KURO_CONFIG = {
     },
     announce: {
       en: "🔧 Free diagnostic scan with any online booking this month",
-      ku: "🔧 پشکنینی بێبەرامبەر بۆ هەر حجزێکی ئۆنلاین ئەم مانگە",
+      ku: "🔧 پشکنینی بێبەرامبەر بۆ هەر تۆمارکردنێکی ئۆنلاین ئەم مانگە",
       ar: "🔧 فحص تشخيصي مجاني مع أي حجز عبر الإنترنت هذا الشهر"
     },
     announceLink: "#booking",
@@ -52,7 +52,7 @@ window.KURO_CONFIG = {
   stats: [
     { value:4.9, decimals:1, suffix:"★", label:{en:"Average rating",ku:"ناوەندی هەڵسەنگاندن",ar:"متوسط التقييم"} },
     { value:380, decimals:0, suffix:"+", label:{en:"Verified reviews",ku:"ڕەخنەی پشتڕاستکراو",ar:"تقييمات موثقة"} },
-    { value:"24/7", label:{en:"Online booking",ku:"حجزی ئۆنلاین",ar:"حجز عبر الإنترنت"} },
+    { value:"24/7", label:{en:"Online booking",ku:"تۆمارکردنی ئۆنلاین",ar:"حجز عبر الإنترنت"} },
     { value:12, decimals:0, suffix:" mo", label:{en:"Work warranty",ku:"گەرەنتی کار",ar:"ضمان العمل"} }
   ],
 
@@ -77,7 +77,7 @@ window.KURO_CONFIG = {
   features: [
     { num:"01", title:{en:"Online Visibility",ku:"بینراوی ئۆنلاین",ar:"الظهور الإلكتروني"}, desc:{en:"Search \"mechanic near me\" and KURO shows up — hours, location and directions one tap away.",ku:"گەڕان بۆ \"میکانیکی نزیک من\" و کورۆ دەردەکەوێت — کاتژمێر، شوێن و ئاراستە بە یەک کلیک.",ar:"ابحث عن \"ميكانيكي قريب\" وستظهر كورو — الساعات والموقع والاتجاهات بنقرة واحدة."}, icon:"search" },
     { num:"02", title:{en:"Customer Trust",ku:"متمانەی کڕیار",ar:"ثقة العملاء"}, desc:{en:"Verified reviews, transparent prices, time estimates and real workshop photos.",ku:"ڕەخنەی پشتڕاستکراو، نرخی ڕوون، خەمڵاندنی کات و وێنەی ڕاستەقینەی دوکان.",ar:"تقييمات موثقة، أسعار شفافة، تقديرات الوقت وصور حقيقية للورشة."}, icon:"star" },
-    { num:"03", title:{en:"24/7 Booking",ku:"حجزی ٢٤/٧",ar:"حجز 24/7"}, desc:{en:"Request a quote or book a slot at 2am from your phone. No phone tag, no waiting.",ku:"داواکاری نرخ یان حجز لە کاتژمێر ٢ی شەو لە مۆبایلت. بێ تەلەفۆن، بێ چاوەڕوانی.",ar:"اطلب عرض سعر أو احجز في الساعة 2 صباحاً من هاتفك. بلا مكالمات، بلا انتظار."}, icon:"calendar" },
+    { num:"03", title:{en:"24/7 Booking",ku:"تۆمارکردنی ٢٤/٧",ar:"حجز 24/7"}, desc:{en:"Request a quote or book a slot at 2am from your phone. No phone tag, no waiting.",ku:"داواکاری نرخ یان حجز لە کاتژمێر ٢ی شەو لە مۆبایلت. بێ تەلەفۆن، بێ چاوەڕوانی.",ar:"اطلب عرض سعر أو احجز في الساعة 2 صباحاً من هاتفك. بلا مكالمات، بلا انتظار."}, icon:"calendar" },
     { num:"04", title:{en:"Saves Staff Time",ku:"کات بۆ کارمەندان دەپارێزێت",ar:"يوفر وقت الموظفين"}, desc:{en:"Hours, location, services, prices and job times answered automatically.",ku:"کاتژمێر، شوێن، خزمەتگوزاری، نرخ و کاتی کار بە شێوەی خۆکار وەڵام دەدرێنەوە.",ar:"الساعات والموقع والخدمات والأسعار وأوقات العمل يتم الرد عليها تلقائياً."}, icon:"clock" }
   ],
 
