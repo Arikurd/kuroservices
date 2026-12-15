@@ -543,43 +543,4 @@
     updateLiveBar();
   }, 30000);
 
-    /* ============ DYNAMIC CAR BACKGROUND ============ */
-  const carSlides = $$(".car-bg-slide");
-  let carIndex = 0;
-
-  function showCar(i) {
-    if (!carSlides.length) return;
-    carIndex = (i + carSlides.length) % carSlides.length;
-    carSlides.forEach((s, idx) => {
-      s.classList.toggle("active", idx === carIndex);
-    });
-  }
-
-  if (carSlides.length) {
-    // auto-switch every 5 seconds
-    setInterval(() => showCar(carIndex + 1), 5000);
-
-    // link scroll position to which car shows
-    const sectionToCar = [
-      { sel: "#top",      idx: 0 }, // Audi S8
-      { sel: "#services", idx: 1 }, // Cadillac CTS-V
-      { sel: "#why",      idx: 2 }, // BMW M3
-      { sel: "#portal",   idx: 3 }  // Mercedes CLS
-    ];
-
-    let lastScrollCar = -1;
-    window.addEventListener("scroll", () => {
-      const y = window.scrollY + window.innerHeight * 0.4;
-      let current = 0;
-      sectionToCar.forEach(item => {
-        const el = document.querySelector(item.sel);
-        if (el && el.offsetTop <= y) current = item.idx;
-      });
-      if (current !== lastScrollCar) {
-        lastScrollCar = current;
-        showCar(current);
-      }
-    }, { passive: true });
-  }
-  
 })();
