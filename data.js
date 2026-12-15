@@ -5,7 +5,7 @@ window.KURO_CONFIG = {
     available: [
       { code:'en', name:'English',  native:'English',  flag:'🇬🇧', dir:'ltr' },
       { code:'ku', name:'Kurdish',  native:'کوردی',    flag:'☀️', dir:'rtl' },
-      { code:'ar', name:'Arabic',   native:'العربية',  flag:'SA', dir:'rtl' }
+      { code:'ar', name:'Arabic',   native:'العربية',  flag:'🇸🇦', dir:'rtl' }
     ]
   },
 
